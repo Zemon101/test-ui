@@ -2605,58 +2605,71 @@ EmbeddedModules["Icons"] = function()
 ]]
 
 local ICON_URL = "https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua"
-local FALLBACK_ASSET = "rbxassetid://6031075938" -- generic square placeholder
+-- A known-good white 1×1 square uploaded to Roblox (rbxasset is engine-local,
+-- rbxassetid://4483345998 is a plain white rect used widely as a UI base)
+local FALLBACK_ASSET = "rbxassetid://4483345998"
 
 local Icons = {}
-local _rawTable = nil
-local _loaded   = false
 
--- Lazy-load the icon table on first use
-local function EnsureLoaded()
-    if _loaded then return end
-    _loaded = true
+-- Table of pending ImageLabels waiting for the async load to finish
+local _pending  = {}   -- { {label, name, color}, ... }
+local _rawTable = {}   -- populated once HttpGet resolves
+local _ready    = false
+
+-- ── Async eager load (fires as soon as the module is required) ────────────────
+task.spawn(function()
     local ok, result = pcall(function()
         return loadstring(game:HttpGet(ICON_URL, true))()
     end)
+
     if ok and type(result) == "table" then
         _rawTable = result
     else
         warn("[Icons] Failed to load Footagesus/Icons: " .. tostring(result))
-        _rawTable = {}
     end
-end
 
---- Returns the full rbxassetid string for an icon name, or the fallback asset.
-function Icons.Get(name)
-    EnsureLoaded()
-    if not name or name == "" then return FALLBACK_ASSET end
-    local id = _rawTable[name] or _rawTable[name:lower()]
-    if id then
-        return "rbxassetid://" .. tostring(id)
+    _ready = true
+
+    -- Back-fill any ImageLabels that were created before the table arrived
+    for _, entry in ipairs(_pending) do
+        local label, name, color = entry[1], entry[2], entry[3]
+        if label and label.Parent then
+            label.Image = Icons.Get(name)
+            if color then label.ImageColor3 = color end
+        end
     end
-    -- Try a simple kebab-case normalisation (e.g. "arrowRight" → "arrow-right")
+    _pending = {}
+end)
+-- ─────────────────────────────────────────────────────────────────────────────
+
+--- Internal: resolve name → asset id string
+local function Resolve(name)
+    if not name or name == "" then return FALLBACK_ASSET end
+
+    local id = _rawTable[name] or _rawTable[name:lower()]
+    if id then return "rbxassetid://" .. tostring(id) end
+
+    -- camelCase → kebab-case fallback: "arrowRight" → "arrow-right"
     local kebab = name:gsub("%u", function(c) return "-" .. c:lower() end):gsub("^%-", "")
     id = _rawTable[kebab]
-    if id then
-        return "rbxassetid://" .. tostring(id)
-    end
+    if id then return "rbxassetid://" .. tostring(id) end
+
     return FALLBACK_ASSET
+end
+
+--- Returns the full rbxassetid string for an icon name.
+function Icons.Get(name)
+    return Resolve(name)
 end
 
 --- Applies an icon to an existing ImageLabel / ImageButton.
 function Icons.SetImage(label, name, color)
     label.Image = Icons.Get(name)
-    if color then
-        label.ImageColor3 = color
-    end
+    if color then label.ImageColor3 = color end
 end
 
---- Creates a new ImageLabel parented to `parent` displaying the named icon.
--- @param parent    Instance  Parent object
--- @param name      string    Footagesus icon name (e.g. "settings", "chevron-down")
--- @param size      UDim2     Size of the label   (default 20×20)
--- @param color     Color3    Tint colour          (default white)
--- @param position  UDim2     Position             (default 0,0,0,0)
+--- Creates a new ImageLabel displaying the named icon.
+-- If the icon table hasn't loaded yet the label is queued and updated once ready.
 function Icons.CreateIcon(parent, name, size, color, position)
     local img = Instance.new("ImageLabel")
     img.Name = (name or "Icon") .. "Icon"
@@ -2664,10 +2677,19 @@ function Icons.CreateIcon(parent, name, size, color, position)
     img.Position = position or UDim2.new(0, 0, 0, 0)
     img.BackgroundTransparency = 1
     img.BorderSizePixel = 0
-    img.Image = Icons.Get(name)
     img.ImageColor3 = color or Color3.new(1, 1, 1)
     img.ScaleType = Enum.ScaleType.Fit
     img.Parent = parent
+
+    if _ready then
+        -- Table already loaded — set immediately
+        img.Image = Resolve(name)
+    else
+        -- Show fallback first; queue for update when table arrives
+        img.Image = FALLBACK_ASSET
+        table.insert(_pending, {img, name, color})
+    end
+
     return img
 end
 
