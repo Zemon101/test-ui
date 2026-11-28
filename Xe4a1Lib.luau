@@ -353,9 +353,9 @@ function Components.CreateButton(TabPage, btnConfig)
     Padding.PaddingRight = UDim.new(0, 14)
     Padding.Parent = BtnFrame
     
-    local IconLabel = Icons.CreateIcon(BtnFrame, iconName,
+    Icons.CreateIcon(BtnFrame, iconName,
         UDim2.new(0, 18, 0, 18),
-        Theme.TextActive,
+        "TextActive",
         UDim2.new(0, 0, 0.5, -9))
     
     local Label = Instance.new("TextLabel")
@@ -384,7 +384,6 @@ function Components.CreateButton(TabPage, btnConfig)
     
     ThemeModule:OnThemeChanged(function(newTheme)
         QuickTween(BtnFrame, 0.25, {BackgroundColor3 = newTheme.CardBackground})
-        QuickTween(IconLabel, 0.25, {ImageColor3 = newTheme.TextActive})
         QuickTween(Label, 0.25, {TextColor3 = newTheme.TextActive})
     end)
     
@@ -418,12 +417,11 @@ function Components.CreateToggle(TabPage, toggleConfig)
     Padding.Parent = ToggleFrame
     
     local iconOffset = 0
-    local IconLabel = nil
     if iconName ~= "" then
         iconOffset = 28
-        IconLabel = Icons.CreateIcon(ToggleFrame, iconName,
+        Icons.CreateIcon(ToggleFrame, iconName,
             UDim2.new(0, 18, 0, 18),
-            Theme.TextActive,
+            "TextActive",
             UDim2.new(0, 0, 0.5, -9))
     end
     
@@ -473,7 +471,6 @@ function Components.CreateToggle(TabPage, toggleConfig)
     ThemeModule:OnThemeChanged(function(newTheme)
         QuickTween(ToggleFrame, 0.25, {BackgroundColor3 = newTheme.CardBackground})
         QuickTween(Label, 0.25, {TextColor3 = newTheme.TextActive})
-        if IconLabel then QuickTween(IconLabel, 0.25, {ImageColor3 = newTheme.TextActive}) end
         QuickTween(StatusDot, 0.25, {BackgroundColor3 = state and newTheme.ToggleOn or newTheme.ToggleOff})
     end)
     
@@ -691,16 +688,11 @@ function Components.CreateDropdown(TabPage, config)
     SelectedLabel.TextTruncate = Enum.TextTruncate.AtEnd
     SelectedLabel.Parent = Header
     
-    local Chevron = Instance.new("TextLabel")
+    local Chevron = Icons.CreateIcon(Header, "chevron-down",
+        UDim2.new(0, 16, 0, 16),
+        "TextSub",
+        UDim2.new(1, -16, 0.5, -8))
     Chevron.Name = "Chevron"
-    Chevron.Size = UDim2.new(0, 16, 1, 0)
-    Chevron.Position = UDim2.new(1, -16, 0, 0)
-    Chevron.BackgroundTransparency = 1
-    Chevron.Text = "▼"
-    Chevron.TextColor3 = Theme.TextSub
-    Chevron.Font = FontSecondary
-    Chevron.TextSize = 10
-    Chevron.Parent = Header
     
     local OptionsFrame = Instance.new("Frame")
     OptionsFrame.Name = "OptionsFrame"
@@ -769,7 +761,6 @@ function Components.CreateDropdown(TabPage, config)
         QuickTween(DropFrame, 0.25, {BackgroundColor3 = newTheme.CardBackground})
         QuickTween(TitleLabel, 0.25, {TextColor3 = newTheme.TextActive})
         QuickTween(SelectedLabel, 0.25, {TextColor3 = newTheme.SliderFill})
-        QuickTween(Chevron, 0.25, {TextColor3 = newTheme.TextSub})
         for _, btn in ipairs(optionBtns) do
             local optText = btn.Text
             QuickTween(btn, 0.25, {
@@ -882,16 +873,11 @@ function Components.CreateMultiDropdown(TabPage, config)
     SelectedLabel.TextTruncate = Enum.TextTruncate.AtEnd
     SelectedLabel.Parent = Header
     
-    local Chevron = Instance.new("TextLabel")
+    local Chevron = Icons.CreateIcon(Header, "chevron-down",
+        UDim2.new(0, 16, 0, 16),
+        "TextSub",
+        UDim2.new(1, -16, 0.5, -8))
     Chevron.Name = "Chevron"
-    Chevron.Size = UDim2.new(0, 16, 1, 0)
-    Chevron.Position = UDim2.new(1, -16, 0, 0)
-    Chevron.BackgroundTransparency = 1
-    Chevron.Text = "▼"
-    Chevron.TextColor3 = Theme.TextSub
-    Chevron.Font = FontSecondary
-    Chevron.TextSize = 10
-    Chevron.Parent = Header
     
     local OptionsFrame = Instance.new("Frame")
     OptionsFrame.Name = "OptionsFrame"
@@ -955,7 +941,6 @@ function Components.CreateMultiDropdown(TabPage, config)
         QuickTween(DropFrame, 0.25, {BackgroundColor3 = newTheme.CardBackground})
         QuickTween(TitleLabel, 0.25, {TextColor3 = newTheme.TextActive})
         QuickTween(SelectedLabel, 0.25, {TextColor3 = newTheme.SliderFill})
-        QuickTween(Chevron, 0.25, {TextColor3 = newTheme.TextSub})
         for _, btn in ipairs(optionBtns) do
             local rawOpt = btn.Name:gsub("^Option_", "")
             QuickTween(btn, 0.25, {
@@ -1051,16 +1036,11 @@ function Components.CreateSearchDropdown(TabPage, config)
     SelectedLabel.TextTruncate = Enum.TextTruncate.AtEnd
     SelectedLabel.Parent = Header
     
-    local Chevron = Instance.new("TextLabel")
+    local Chevron = Icons.CreateIcon(Header, "chevron-down",
+        UDim2.new(0, 16, 0, 16),
+        "TextSub",
+        UDim2.new(1, -16, 0.5, -8))
     Chevron.Name = "Chevron"
-    Chevron.Size = UDim2.new(0, 16, 1, 0)
-    Chevron.Position = UDim2.new(1, -16, 0, 0)
-    Chevron.BackgroundTransparency = 1
-    Chevron.Text = "▼"
-    Chevron.TextColor3 = Theme.TextSub
-    Chevron.Font = FontSecondary
-    Chevron.TextSize = 10
-    Chevron.Parent = Header
     
     local ContentFrame = Instance.new("Frame")
     ContentFrame.Name = "ContentFrame"
@@ -1167,7 +1147,6 @@ function Components.CreateSearchDropdown(TabPage, config)
         QuickTween(DropFrame, 0.25, {BackgroundColor3 = newTheme.CardBackground})
         QuickTween(TitleLabel, 0.25, {TextColor3 = newTheme.TextActive})
         QuickTween(SelectedLabel, 0.25, {TextColor3 = newTheme.SliderFill})
-        QuickTween(Chevron, 0.25, {TextColor3 = newTheme.TextSub})
         QuickTween(SearchBoxContainer, 0.25, {BackgroundColor3 = newTheme.InputBackground})
         QuickTween(SearchTextBox, 0.25, {TextColor3 = newTheme.TextActive, PlaceholderColor3 = newTheme.TextSub})
         for _, btn in ipairs(optionBtns) do
@@ -2594,104 +2573,1923 @@ end
 
 EmbeddedModules["Icons"] = function()
 --[[
-    Icons Module — Footagesus/Icons (Lucide Pack)
-    Source: https://github.com/Footagesus/Icons
-    Loads the Lucide icon set from the Footagesus CDN and exposes:
-      Icons.Get(name)       → "rbxassetid://XXXXXXXX" string (or fallback)
-      Icons.SetImage(label, name, color)
-                            → sets an ImageLabel's Image + ImageColor3
-      Icons.CreateIcon(parent, name, size, color, pos)
-                            → creates and returns a styled ImageLabel
+    Xe4a1Lib · Icons
+    ─────────────────────────────────────────────────────────────────────────
+    An integrated icon system for the library. It understands the native
+    Footagesus/Icons "integrated" data formats directly, so the upstream
+    Main-v2.lua loader is not needed:
+
+        Format A (single asset)
+            return { ["house"] = "rbxassetid://123" }
+
+        Format B (spritesheet, optional multi-colour layers)
+            return { Spritesheets = { ["1"] = "rbxassetid://123" },
+                     Icons = { ["home-stroke"] = {
+                         Image = 1,
+                         ImageRectSize = Vector2.new(96, 96),
+                         ImageRectPosition = Vector2.new(0, 0),
+                         Parts = { "home-stroke-part" },
+                     } } }
+
+    Supported packs (loaded lazily, exactly one download per pack):
+        lucide, sfsymbols, craft, solar, geist
+
+    Highlights
+      • One shared module for the whole library (no duplicate loaders).
+      • Lazy per-pack loading + in-memory cache + optional disk cache.
+      • Semantic aliases: "settings" / "close" / "home" work in every pack.
+      • Tiny built-in core set renders the library's own icons instantly,
+        even before the network request finishes (or when it fails).
+      • Spritesheet, multi-part and multi-colour icon support.
+      • Theme-aware tinting (bind an icon to a Theme key once).
+      • Custom packs via Icons.AddPack(name, data).
+      • Icon-browser helpers: GetIconNames / Search / GetSemanticNames.
+      • Exposed through the library: Xe4a1Lib.Icons, :SetIconsType(), etc.
+
+    Quick start
+        local Icons = require("Icons")
+
+        Icons.SetType("geist")                 -- default pack
+        Icons.Prefetch({"lucide", "geist"})    -- optional warm-up
+
+        Icons.CreateIcon(parent, "bell", UDim2.fromOffset(18, 18),
+            Color3.new(1, 1, 1), UDim2.new(0, 0, 0.5, -9))
+
+        Icons.SetImage(label, "sfsymbols:HouseFill")
+        Icons.SetImage(label, "close")         -- semantic, any pack
+
+        Icons.GetIconNames("lucide", "arrow")  -- browser / picker helper
+
+        Icons.LoadImage({                      -- multi-colour / layered
+            Icon = "geist:accessibility-unread",
+            Colors = { "TextActive", "Accent" },
+            Size = UDim2.fromOffset(28, 28),
+            Parent = parent,
+        })
+
+    Credits: https://github.com/Footagesus/Icons (MIT) and the original icon
+    authors — Lucide, SF Symbols, Craft, Solar, Geist.
 ]]
 
-local ICON_URL = "https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua"
--- A known-good white 1×1 square uploaded to Roblox (rbxasset is engine-local,
--- rbxassetid://4483345998 is a plain white rect used widely as a UI base)
-local FALLBACK_ASSET = "rbxassetid://4483345998"
+local TweenService = game:GetService("TweenService")
+
+local ThemeModule = require("Theme")
+local Theme = ThemeModule.Theme
 
 local Icons = {}
 
--- Table of pending ImageLabels waiting for the async load to finish
-local _pending  = {}   -- { {label, name, color}, ... }
-local _rawTable = {}   -- populated once HttpGet resolves
-local _ready    = false
+-- ── Constants ────────────────────────────────────────────────────────────────
 
--- ── Async eager load (fires as soon as the module is required) ────────────────
-task.spawn(function()
-    local ok, result = pcall(function()
-        return loadstring(game:HttpGet(ICON_URL, true))()
-    end)
+local REPO_BASE = "https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/"
 
-    if ok and type(result) == "table" then
-        _rawTable = result
-    else
-        warn("[Icons] Failed to load Footagesus/Icons: " .. tostring(result))
+local CACHE_PREFIX = "-- xe4a1-icons:v1:"
+local CACHE_TTL = 7 * 24 * 60 * 60 -- 7 days
+local RETRY_COOLDOWN = 5
+
+local FALLBACK_ASSET = "rbxassetid://86304921356806" -- lucide "square"
+
+local PACK_DEFS = {
+    lucide = {
+        Order = 1,
+        Label = "Lucide",
+        URL = REPO_BASE .. "lucide/dist/Icons.lua",
+    },
+    sfsymbols = {
+        Order = 2,
+        Label = "SF Symbols",
+        URL = REPO_BASE .. "sfsymbols/dist/Icons.lua",
+    },
+    craft = {
+        Order = 3,
+        Label = "Craft",
+        URL = REPO_BASE .. "craft/dist/Icons.lua",
+    },
+    solar = {
+        Order = 4,
+        Label = "Solar",
+        URL = REPO_BASE .. "solar/dist/Icons.lua",
+    },
+    geist = {
+        Order = 5,
+        Label = "Geist",
+        URL = REPO_BASE .. "geist/dist/Icons.lua",
+    },
+}
+
+-- Common UI meanings → native name in each pack.  Missing entries fall back
+-- to another pack (lucide by default) instead of showing a broken icon.
+local SEMANTIC = {
+    settings = { lucide = "settings", sfsymbols = "gearshape", craft = "cog-settings-01-stroke", solar = "settings-linear", geist = "settings-gear" },
+    search = { lucide = "search", sfsymbols = "magnifyingglass", craft = "search-stroke", solar = "magnifer-linear", geist = "magnifying-glass" },
+    bell = { lucide = "bell", sfsymbols = "bell", craft = "notification-stroke", solar = "bell-linear", geist = "bell" },
+    close = { lucide = "x", sfsymbols = "xmark", craft = "cross-multiply-stroke", solar = "close-circle-linear", geist = "cross" },
+    check = { lucide = "check", sfsymbols = "checkmark", craft = "check-stroke", solar = "check-circle-linear", geist = "check" },
+    ["chevron-down"] = { lucide = "chevron-down", sfsymbols = "chevronDown", craft = "chevron-down-circle-stroke", solar = "alt-arrow-down-linear", geist = "chevron-down" },
+    ["chevron-up"] = { lucide = "chevron-up", sfsymbols = "chevronUp", craft = "chevron-up-circle-stroke", solar = "alt-arrow-up-linear", geist = "chevron-up" },
+    ["chevron-left"] = { lucide = "chevron-left", sfsymbols = "chevronLeft", craft = "chevron-left-circle-stroke", solar = "alt-arrow-left-linear", geist = "chevron-left" },
+    ["chevron-right"] = { lucide = "chevron-right", sfsymbols = "chevronRight", craft = "chevron-right-circle-stroke", solar = "alt-arrow-right-linear", geist = "chevron-right" },
+    user = { lucide = "user", sfsymbols = "person", craft = "profile-01-stroke", solar = "user-linear", geist = "user" },
+    home = { lucide = "house", sfsymbols = "house", craft = "home-01-stroke", solar = "home-linear", geist = "home" },
+    warning = { lucide = "triangle-alert", sfsymbols = "exclamationmarkTriangle", craft = "alert-triangle-stroke", solar = "danger-triangle-linear", geist = "warning" },
+    info = { lucide = "info", sfsymbols = "infoCircle", craft = "info-circle-stroke", solar = "info-circle-linear", geist = "information" },
+    sparkles = { lucide = "sparkles", sfsymbols = "sparkles", craft = "sparkle-01-stroke", solar = "magic-stick-2-linear", geist = "sparkles" },
+    trash = { lucide = "trash-2", sfsymbols = "trash", craft = "delete-bin-01-stroke", solar = "trash-bin-2-linear", geist = "trash" },
+    plus = { lucide = "plus", sfsymbols = "plus", craft = "add-plus-stroke", solar = "add-circle-linear", geist = "plus" },
+    minus = { lucide = "minus", sfsymbols = "minus", craft = "subtract-minus-stroke", solar = "minus-circle-linear", geist = "minus" },
+    edit = { lucide = "pencil", sfsymbols = "pencil", craft = "edit-pencil-01-stroke", solar = "pen-linear", geist = "pencil" },
+    refresh = { lucide = "refresh-cw", sfsymbols = "arrowClockwise", craft = "rotate-cw-01-stroke", solar = "refresh-linear", geist = "refresh-clockwise" },
+    gamepad = { lucide = "gamepad-2", sfsymbols = "gamecontroller", solar = "gamepad-linear" },
+    sword = { lucide = "sword" },
+    plane = { lucide = "plane", sfsymbols = "airplane", craft = "plane-stroke", geist = "paper-airplane" },
+    ghost = { lucide = "ghost", solar = "ghost-linear" },
+    rocket = { lucide = "rocket", craft = "rocket-stroke", solar = "rocket-2-linear" },
+    box = { lucide = "box", craft = "box-stroke", geist = "box" },
+    shield = { lucide = "shield", sfsymbols = "shield", craft = "shield-01-stroke", solar = "shield-linear", geist = "shield" },
+    eye = { lucide = "eye", sfsymbols = "eye", craft = "eye-view-stroke", solar = "eye-linear", geist = "eye" },
+    lock = { lucide = "lock", sfsymbols = "lock", craft = "lock-01-stroke", solar = "lock-linear", geist = "lock-closed" },
+    unlock = { lucide = "lock-open", sfsymbols = "lockOpen", craft = "lock-02-stroke", geist = "lock-open" },
+    download = { lucide = "download", sfsymbols = "arrowDownToLine", craft = "download-01-stroke", solar = "download-linear", geist = "download" },
+    upload = { lucide = "upload", sfsymbols = "arrowUpToLine", craft = "upload-01-stroke", solar = "upload-linear", geist = "cloud-upload" },
+    folder = { lucide = "folder", sfsymbols = "folder", craft = "folder-stroke", solar = "folder-linear", geist = "folder-closed" },
+    star = { lucide = "star", sfsymbols = "star", craft = "star-rate-stroke", solar = "star-linear", geist = "star" },
+    heart = { lucide = "heart", sfsymbols = "heart", craft = "heart-react-stroke", solar = "heart-linear", geist = "heart" },
+    sun = { lucide = "sun", sfsymbols = "sunMax", solar = "sun-linear", geist = "sun" },
+    moon = { lucide = "moon", sfsymbols = "moon", solar = "moon-linear", geist = "moon" },
+    clock = { lucide = "clock", sfsymbols = "clock", craft = "time-clock-01-stroke", solar = "clock-circle-linear", geist = "clock" },
+    calendar = { lucide = "calendar", sfsymbols = "calendar", craft = "calendar-01-stroke", solar = "calendar-linear", geist = "calendar" },
+    menu = { lucide = "menu", craft = "hamburger-menu-stroke", solar = "hamburger-menu-linear", geist = "menu" },
+    volume = { lucide = "volume-2", craft = "volume-high-stroke", solar = "volume-linear", geist = "speaker-volume-loud" },
+    power = { lucide = "power", sfsymbols = "power", solar = "power-linear", geist = "power" },
+    code = { lucide = "code", craft = "code-01-stroke", solar = "code-linear", geist = "code" },
+    globe = { lucide = "globe", sfsymbols = "globe", craft = "globe-web-01-stroke", geist = "globe" },
+    link = { lucide = "link", sfsymbols = "link", craft = "link-01-stroke", solar = "link-linear", geist = "link" },
+    copy = { lucide = "copy", sfsymbols = "squareOnSquare", craft = "copy-01-stroke", solar = "copy-linear", geist = "copy" },
+    save = { lucide = "save", craft = "save-stroke", geist = "floppy-disk" },
+    mail = { lucide = "mail", sfsymbols = "envelope", craft = "message-email-01-stroke", solar = "letter-linear", geist = "email" },
+    message = { lucide = "message-circle", sfsymbols = "message", craft = "message-stroke", solar = "chat-round-linear", geist = "message" },
+    key = { lucide = "key", sfsymbols = "key", craft = "key-stroke", solar = "key-linear", geist = "key" },
+    filter = { lucide = "sliders-horizontal", craft = "filter-sort-stroke", solar = "filter-linear", geist = "filter" },
+    more = { lucide = "ellipsis", sfsymbols = "ellipsis", solar = "menu-dots-linear", geist = "more-horizontal" },
+    external = { lucide = "external-link", sfsymbols = "arrowUpRightSquare", geist = "arrow-up-right" },
+    play = { lucide = "play", sfsymbols = "play", craft = "play-stroke", solar = "play-linear", geist = "play" },
+    pause = { lucide = "pause", sfsymbols = "pause", craft = "pause-01-stroke", solar = "pause-linear", geist = "pause" },
+    send = { lucide = "send", sfsymbols = "paperplane", craft = "send-01-stroke", solar = "plain-2-linear" },
+    image = { lucide = "image", sfsymbols = "photo", craft = "image-01-stroke", geist = "image" },
+    camera = { lucide = "camera", sfsymbols = "camera", craft = "camera-lens-snap-01-stroke", geist = "camera" },
+    terminal = { lucide = "terminal", sfsymbols = "appleTerminal", geist = "terminal" },
+    logout = { lucide = "log-out", sfsymbols = "rectanglePortraitAndArrowRight", geist = "logout" },
+    file = { lucide = "file" },
+    ["eye-off"] = { lucide = "eye-off" },
+}
+
+-- A small, embedded subset used as an instant/offline fallback.  These are
+-- Lucide asset IDs, so the library's own UI never flashes an empty square.
+local CORE = {
+    ["settings"] = "rbxassetid://80758916183665",
+    ["search"] = "rbxassetid://121018724060431",
+    ["bell"] = "rbxassetid://97392696311902",
+    ["x"] = "rbxassetid://110786993356448",
+    ["check"] = "rbxassetid://93898873302694",
+    ["chevron-down"] = "rbxassetid://134243273101015",
+    ["chevron-up"] = "rbxassetid://122444883127455",
+    ["chevron-left"] = "rbxassetid://73780377692148",
+    ["chevron-right"] = "rbxassetid://92473583511724",
+    ["user"] = "rbxassetid://81589895647169",
+    ["house"] = "rbxassetid://98755624629571",
+    ["triangle-alert"] = "rbxassetid://125920361880643",
+    ["info"] = "rbxassetid://124560466474914",
+    ["sparkles"] = "rbxassetid://138635884129147",
+    ["trash-2"] = "rbxassetid://109843431391323",
+    ["plus"] = "rbxassetid://111774323017047",
+    ["minus"] = "rbxassetid://118026365011536",
+    ["pencil"] = "rbxassetid://137986121120732",
+    ["refresh-cw"] = "rbxassetid://138133190015277",
+    ["gamepad-2"] = "rbxassetid://92483947987410",
+    ["sword"] = "rbxassetid://124448418211665",
+    ["plane"] = "rbxassetid://126985561580989",
+    ["ghost"] = "rbxassetid://113822048130017",
+    ["rocket"] = "rbxassetid://87412317685854",
+    ["box"] = "rbxassetid://101768155599700",
+    ["shield"] = "rbxassetid://110987169760162",
+    ["eye"] = "rbxassetid://100033680381365",
+    ["lock"] = "rbxassetid://134724289526879",
+    ["download"] = "rbxassetid://134814648082393",
+    ["upload"] = "rbxassetid://138212042425501",
+    ["folder"] = "rbxassetid://80846616596607",
+    ["star"] = "rbxassetid://136141469398409",
+    ["heart"] = "rbxassetid://116559368303288",
+    ["sun"] = "rbxassetid://110150589884127",
+    ["moon"] = "rbxassetid://83380517901735",
+    ["clock"] = "rbxassetid://121808839832144",
+    ["calendar"] = "rbxassetid://114792700814035",
+    ["menu"] = "rbxassetid://77021539815611",
+    ["volume-2"] = "rbxassetid://89344380902620",
+    ["power"] = "rbxassetid://96479131758775",
+    ["code"] = "rbxassetid://107380207681249",
+    ["globe"] = "rbxassetid://114238209622913",
+    ["link"] = "rbxassetid://131607023382430",
+    ["copy"] = "rbxassetid://78979572434545",
+    ["save"] = "rbxassetid://126116963775616",
+    ["mail"] = "rbxassetid://103945161245599",
+    ["message-circle"] = "rbxassetid://127255077587058",
+    ["key"] = "rbxassetid://96510194465420",
+    ["sliders-horizontal"] = "rbxassetid://85538382643347",
+    ["ellipsis"] = "rbxassetid://140019550645825",
+    ["external-link"] = "rbxassetid://129331830773832",
+    ["play"] = "rbxassetid://135609604299893",
+    ["pause"] = "rbxassetid://74873705394436",
+    ["send"] = "rbxassetid://127751956873796",
+    ["image"] = "rbxassetid://112751259236831",
+    ["camera"] = "rbxassetid://79950339943067",
+    ["terminal"] = "rbxassetid://106783148545356",
+    ["log-out"] = "rbxassetid://84895399304975",
+    ["file"] = "rbxassetid://74748492079329",
+    ["eye-off"] = "rbxassetid://135928786788378",
+    ["lock-open"] = "rbxassetid://93597915325122",
+    ["square"] = "rbxassetid://86304921356806",
+    ["layout-grid"] = "rbxassetid://81344910161871",
+    ["mouse-pointer"] = "rbxassetid://72322454962935",
+    ["crosshair"] = "rbxassetid://134242818164054",
+}
+
+-- ── Shared state ─────────────────────────────────────────────────────────────
+
+local packs = {} -- canonical pack name → record
+local pending = {} -- target (ImageLabel or icon handle) → entry
+local packReadyCallbacks = {} -- [pack] = { callback, ... }
+
+local _type = "lucide"
+local _fallbackType = "lucide"
+local _prefetched = false
+
+-- ── Small helpers ────────────────────────────────────────────────────────────
+
+local function Trim(value)
+    return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function KebabCase(name)
+    local value = name:gsub("(%l)(%u)", "%1-%2")
+    value = value:gsub("(%u)(%u%l)", "%1-%2")
+    value = value:gsub("[%s_]+", "-")
+    value = value:gsub("%-+", "-")
+    return value:lower()
+end
+
+local function CamelCase(name)
+    local value = name:gsub("[%s_]+", "-")
+    value = value:gsub("%-(%w)", function(c) return c:upper() end)
+    value = value:gsub("%-+", "")
+    if value == "" then return value end
+    return value:sub(1, 1):lower() .. value:sub(2)
+end
+
+local function PascalCase(name)
+    local value = CamelCase(name)
+    if value == "" then return value end
+    return value:sub(1, 1):upper() .. value:sub(2)
+end
+
+local function CompactKey(name)
+    return (name:lower():gsub("[%s%-_%.]+", ""))
+end
+
+local function BuildCandidates(name)
+    local list, seen = {}, {}
+
+    local function add(value)
+        if type(value) ~= "string" or value == "" or seen[value] then return end
+        seen[value] = true
+        list[#list + 1] = value
     end
 
-    _ready = true
+    add(name)
+    add(name:lower())
+    add(KebabCase(name))
+    add(CamelCase(name))
+    add(PascalCase(name))
+    add(KebabCase(PascalCase(name)))
+    add(CompactKey(name))
 
-    -- Back-fill any ImageLabels that were created before the table arrived
-    for _, entry in ipairs(_pending) do
-        local label, name, color = entry[1], entry[2], entry[3]
-        if label and label.Parent then
-            label.Image = Icons.Get(name)
-            if color then label.ImageColor3 = color end
+    return list
+end
+
+-- "houseFill", "house-fill", "HouseFill" and "home-01-stroke" all produce
+-- useful fallback variants for the embedded core set.
+local CORE_SUFFIXES = {
+    "line-duotone", "bold-duotone",
+    "minimalistic", "duotone", "outline", "broken", "linear",
+    "stroke", "round", "small", "fill", "bold",
+}
+
+local function AddCoreVariants(list, seen, value)
+    local function add(v)
+        if type(v) ~= "string" then return end
+        v = Trim(v):gsub("^[-_%s]+", ""):gsub("[-_%s]+$", "")
+        if v == "" or seen[v] then return end
+        seen[v] = true
+        list[#list + 1] = v
+    end
+
+    add(value)
+
+    local lower = value:lower()
+    for _, suffix in ipairs(CORE_SUFFIXES) do
+        if #lower > #suffix and lower:sub(- #suffix) == suffix then
+            add(value:sub(1, #value - #suffix))
         end
     end
-    _pending = {}
+
+    add(value:gsub("[-_%s]+%d+$", ""))
+end
+
+local function BuildCoreVariants(name)
+    local list, seen = {}, {}
+    AddCoreVariants(list, seen, name)
+
+    local firstPass = {}
+    for _, value in ipairs(list) do
+        firstPass[#firstPass + 1] = value
+    end
+    for _, value in ipairs(firstPass) do
+        AddCoreVariants(list, seen, value)
+    end
+
+    return list
+end
+
+local function ToAsset(value)
+    if type(value) == "number" then
+        return "rbxassetid://" .. tostring(value)
+    end
+    if type(value) == "string" and value ~= "" then
+        if value:match("^rbxassetid://%d+$") then
+            return value
+        end
+        if value:match("^%d+$") then
+            return "rbxassetid://" .. value
+        end
+        return value
+    end
+    return nil
+end
+
+local function NormalizeType(name)
+    if type(name) ~= "string" or name == "" then return nil end
+    local key = Trim(name):lower()
+    local aliases = {
+        sf = "sfsymbols",
+        sfsymbol = "sfsymbols",
+        ["sf-symbols"] = "sfsymbols",
+        ["sf symbols"] = "sfsymbols",
+        ["sf-symbol"] = "sfsymbols",
+    }
+    key = aliases[key] or key
+    if PACK_DEFS[key] or packs[key] then
+        return key
+    end
+    for packName in pairs(packs) do
+        if packName:lower() == key then
+            return packName
+        end
+    end
+    return nil
+end
+
+local function SplitType(name)
+    if type(name) ~= "string" then return nil, name end
+    local iconType, iconName = name:match("^([%w_%-]+):(.+)$")
+    if iconType then
+        return iconType, iconName
+    end
+    return nil, name
+end
+
+local function MakeDescriptor(image, rectSize, rectOffset, parts, packName, iconName)
+    return {
+        Image = image,
+        RectSize = rectSize or Vector2.zero,
+        RectOffset = rectOffset or Vector2.zero,
+        Parts = parts,
+        Pack = packName,
+        Name = iconName,
+    }
+end
+
+local function FallbackDescriptor()
+    return MakeDescriptor(FALLBACK_ASSET, nil, nil, nil, "core", "square")
+end
+
+local function ResolveColor(value, fallback)
+    if typeof(value) == "Color3" then
+        return value
+    elseif type(value) == "string" and Theme[value] then
+        return Theme[value]
+    end
+    return fallback or Color3.new(1, 1, 1)
+end
+
+local function NormalizeColors(value)
+    if type(value) == "table" then
+        return value
+    end
+    if value ~= nil then
+        return { value }
+    end
+    return { Color3.new(1, 1, 1) }
+end
+
+local function ResolveAlias(packName, name)
+    local key = name:lower()
+
+    -- Per-pack aliases win, including user aliases that are not part of the
+    -- built-in semantic table.
+    local record = packs[packName]
+    if record and record.aliases and record.aliases[key] then
+        return record.aliases[key]
+    end
+
+    local semantic = SEMANTIC[key]
+    return semantic and semantic[packName] or nil
+end
+
+-- ── Pack records ─────────────────────────────────────────────────────────────
+
+local function NormalizePackData(raw)
+    if type(raw) ~= "table" then return nil, "pack did not return a table" end
+
+    local kind = "direct"
+    local icons = raw
+
+    if type(raw.Icons) == "table" then
+        kind = "spritesheet"
+        icons = raw.Icons
+    end
+
+    local count = 0
+    for _ in pairs(icons) do
+        count = count + 1
+    end
+    if count == 0 then
+        return nil, "pack has no icons"
+    end
+
+    local sprites = {}
+    if kind == "spritesheet" and type(raw.Spritesheets) == "table" then
+        for key, value in pairs(raw.Spritesheets) do
+            local asset = ToAsset(value)
+            if asset then
+                sprites[key] = asset
+                sprites[tostring(key)] = asset
+            end
+        end
+    end
+
+    return {
+        kind = kind,
+        icons = icons,
+        sprites = sprites,
+        count = count,
+    }
+end
+
+local function GetRecord(packName)
+    local record = packs[packName]
+    if record then return record end
+
+    record = {
+        name = packName,
+        status = "idle",
+        count = 0,
+        aliases = {},
+        attempts = 0,
+        lastAttempt = 0,
+    }
+    packs[packName] = record
+    return record
+end
+
+-- ── Reading an icon from a pack ──────────────────────────────────────────────
+
+local function ReadIcon(record, key)
+    local entry = record.icons[key]
+    if entry == nil then return nil end
+
+    if type(entry) == "table" then
+        local image = entry.Image
+        local asset
+
+        -- Spritesheet packs store a sheet *index* in Image (1, 2, ...).
+        -- Resolve that before treating the value as a standalone asset id.
+        if type(image) == "string" and image:match("^rbxassetid://%d+$") then
+            asset = image
+        end
+
+        if not asset and record.sprites then
+            asset = record.sprites[image] or record.sprites[tostring(image)]
+        end
+
+        if not asset and record.kind ~= "spritesheet" then
+            asset = ToAsset(image)
+        end
+        if not asset then return nil end
+
+        local rectSize = entry.ImageRectSize or entry.RectSize
+        local rectOffset = entry.ImageRectPosition or entry.RectOffset or entry.ImageRectOffset
+
+        return MakeDescriptor(asset, rectSize, rectOffset, entry.Parts, record.name, key)
+    end
+
+    local asset = ToAsset(entry)
+    if asset then
+        return MakeDescriptor(asset, nil, nil, nil, record.name, key)
+    end
+    return nil
+end
+
+local function GetLooseIndex(record)
+    if record.looseIndex then return record.looseIndex end
+
+    local index = {}
+    for key in pairs(record.icons) do
+        if type(key) == "string" then
+            local compact = CompactKey(key)
+            if compact ~= "" and index[compact] == nil then
+                index[compact] = key
+            end
+        end
+    end
+
+    record.looseIndex = index
+    return index
+end
+
+local function ResolveInPack(packName, name)
+    local record = packs[packName]
+    if not record or record.status ~= "ready" then
+        return nil, record
+    end
+
+    for _, candidate in ipairs(BuildCandidates(name)) do
+        local descriptor = ReadIcon(record, candidate)
+        if descriptor then
+            return descriptor, record
+        end
+    end
+
+    local looseKey = GetLooseIndex(record)[CompactKey(name)]
+    if looseKey then
+        local descriptor = ReadIcon(record, looseKey)
+        if descriptor then
+            return descriptor, record
+        end
+    end
+
+    local alias = ResolveAlias(packName, name)
+    if alias and alias ~= name then
+        for _, candidate in ipairs(BuildCandidates(alias)) do
+            local descriptor = ReadIcon(record, candidate)
+            if descriptor then
+                return descriptor, record
+            end
+        end
+    end
+
+    return nil, record
+end
+
+local function ResolveCore(name)
+    for _, variant in ipairs(BuildCoreVariants(name)) do
+        local semantic = SEMANTIC[variant:lower()]
+        local key = (semantic and semantic.lucide) or variant
+
+        for _, candidate in ipairs(BuildCandidates(key)) do
+            local asset = CORE[candidate]
+            if asset then
+                return MakeDescriptor(asset, nil, nil, nil, "core", candidate)
+            end
+        end
+    end
+    return nil
+end
+
+local function Resolve(name, iconType)
+    local prefix, bareName = SplitType(name)
+    if type(bareName) ~= "string" or bareName == "" then return nil end
+
+    local prefixPack = prefix and NormalizeType(prefix) or nil
+    if prefix and not prefixPack then
+        return nil, nil, false
+    end
+
+    local targetPack = prefixPack or NormalizeType(iconType) or _type
+
+    local descriptor = ResolveInPack(targetPack, bareName)
+    if descriptor then
+        return descriptor, targetPack, false
+    end
+
+    -- An explicit pack prefix is a promise: never silently switch packs.
+    if prefix then
+        return nil, targetPack, false
+    end
+
+    if _fallbackType and _fallbackType ~= targetPack then
+        local fallback = ResolveInPack(_fallbackType, bareName)
+        if fallback then
+            return fallback, _fallbackType, false
+        end
+    end
+
+    local core = ResolveCore(bareName)
+    if core then
+        return core, "core", false
+    end
+
+    return nil, targetPack, false
+end
+
+-- Same lookup as Resolve, but never returns the embedded placeholder.  This
+-- is what blocking callers use so GetAsync waits for the requested pack
+-- instead of instantly returning a core Lucide asset.
+local function ResolveStrict(name, iconType)
+    local prefix, bareName = SplitType(name)
+    if type(bareName) ~= "string" or bareName == "" then
+        return nil, nil
+    end
+
+    local prefixPack = prefix and NormalizeType(prefix) or nil
+    if prefix and not prefixPack then
+        return nil, nil
+    end
+
+    local targetPack = prefixPack or NormalizeType(iconType) or _type
+
+    local descriptor = ResolveInPack(targetPack, bareName)
+    if descriptor then
+        return descriptor, targetPack
+    end
+
+    if prefix then
+        return nil, targetPack
+    end
+
+    if _fallbackType and _fallbackType ~= targetPack then
+        local fallback = ResolveInPack(_fallbackType, bareName)
+        if fallback then
+            return fallback, _fallbackType
+        end
+    end
+
+    return nil, targetPack
+end
+
+-- ── Applying an icon to an ImageLabel ────────────────────────────────────────
+
+local partLinks = setmetatable({}, { __mode = "k" })
+local themeBindings = setmetatable({}, { __mode = "k" })
+
+local function GetPartsFolder(label)
+    return label:FindFirstChild("__Xe4a1IconParts")
+end
+
+local function ClearPartLinks(label)
+    local links = partLinks[label]
+    if not links then return end
+    for _, connection in ipairs(links) do
+        if connection.Disconnect then
+            connection:Disconnect()
+        end
+    end
+    partLinks[label] = nil
+end
+
+local function CreatePartLabels(label, descriptor)
+    local oldFolder = GetPartsFolder(label)
+    if oldFolder then
+        for _, oldPart in ipairs(oldFolder:GetChildren()) do
+            themeBindings[oldPart] = nil
+        end
+        oldFolder:Destroy()
+    end
+    ClearPartLinks(label)
+
+    if type(descriptor.Parts) ~= "table" or #descriptor.Parts == 0 then
+        return
+    end
+
+    local record = packs[descriptor.Pack]
+    if not record or record.status ~= "ready" then return end
+
+    local themeKey = themeBindings[label]
+    local folder = Instance.new("Folder")
+    folder.Name = "__Xe4a1IconParts"
+
+    for index, partName in ipairs(descriptor.Parts) do
+        if type(partName) == "string" then
+            local partDescriptor = nil
+            for _, candidate in ipairs(BuildCandidates(partName)) do
+                partDescriptor = ReadIcon(record, candidate)
+                if partDescriptor then break end
+            end
+
+            if partDescriptor then
+                local part = Instance.new("ImageLabel")
+                part.Name = "Part" .. tostring(index)
+                part.Size = UDim2.new(1, 0, 1, 0)
+                part.Position = UDim2.new(0, 0, 0, 0)
+                part.BackgroundTransparency = 1
+                part.BorderSizePixel = 0
+                part.Image = partDescriptor.Image
+                part.ImageRectSize = partDescriptor.RectSize
+                part.ImageRectOffset = partDescriptor.RectOffset
+                part.ScaleType = Enum.ScaleType.Fit
+                part.ImageColor3 = themeKey and Theme[themeKey] or label.ImageColor3
+                part.ImageTransparency = label.ImageTransparency
+                part.ZIndex = label.ZIndex + index
+                if themeKey then
+                    themeBindings[part] = themeKey
+                end
+                part.Parent = folder
+            end
+        end
+    end
+
+    if #folder:GetChildren() == 0 then
+        folder:Destroy()
+        return
+    end
+
+    folder.Parent = label
+
+    local colorConnection = label:GetPropertyChangedSignal("ImageColor3"):Connect(function()
+        if not folder.Parent then return end
+        for _, part in ipairs(folder:GetChildren()) do
+            if part:IsA("ImageLabel") then
+                part.ImageColor3 = label.ImageColor3
+            end
+        end
+    end)
+
+    local transparencyConnection = label:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
+        if not folder.Parent then return end
+        for _, part in ipairs(folder:GetChildren()) do
+            if part:IsA("ImageLabel") then
+                part.ImageTransparency = label.ImageTransparency
+            end
+        end
+    end)
+
+    partLinks[label] = { colorConnection, transparencyConnection }
+end
+
+local function ApplyDescriptor(label, descriptor)
+    if not descriptor then return false end
+
+    label.Image = descriptor.Image
+    label.ImageRectSize = descriptor.RectSize or Vector2.zero
+    label.ImageRectOffset = descriptor.RectOffset or Vector2.zero
+    label.ScaleType = Enum.ScaleType.Fit
+
+    CreatePartLabels(label, descriptor)
+
+    return true
+end
+
+-- ── Deferred resolution ──────────────────────────────────────────────────────
+
+local LoadPack
+
+local function IsTargetAlive(entry)
+    if entry.kind == "label" then
+        local label = entry.target
+        if not label or (entry.hadParent and not label.Parent) then
+            return false
+        end
+        return true
+    end
+
+    local target = entry.target
+    local frame = target and target.IconFrame
+    if not frame or target.Destroyed or (entry.hadParent and not frame.Parent) then
+        return false
+    end
+    return true
+end
+
+local function ShouldRetryPack(record)
+    return record ~= nil
+        and record.status == "error"
+        and os.clock() - (record.lastAttempt or 0) >= RETRY_COOLDOWN
+end
+
+local function ResolveEntry(entry)
+    local bareName = entry.name
+    local prefixPack = entry.prefix and NormalizeType(entry.prefix) or nil
+
+    -- An unrecognised prefix is an error, not an invitation to silently use
+    -- the active pack. QueueLabel/QueueHandle keep the raw prefix for this.
+    if entry.prefix and not prefixPack then
+        return nil, false
+    end
+
+    local targetPack = prefixPack or NormalizeType(entry.typeOverride) or _type
+
+    local descriptor = ResolveInPack(targetPack, bareName)
+    if descriptor then
+        return descriptor, false
+    end
+
+    local record = packs[targetPack]
+    if not record or record.status == "idle" or record.status == "loading" then
+        LoadPack(targetPack)
+        return nil, true
+    end
+
+    if record.status == "error" then
+        if ShouldRetryPack(record) then
+            LoadPack(targetPack)
+            return nil, true
+        end
+        if prefixPack then
+            return nil, false
+        end
+    end
+
+    -- An explicit pack prefix is a promise: never quietly resolve the icon
+    -- from a different pack.
+    if prefixPack then
+        return nil, false
+    end
+
+    if _fallbackType and _fallbackType ~= targetPack then
+        local fallback = ResolveInPack(_fallbackType, bareName)
+        if fallback then
+            return fallback, false
+        end
+
+        local fallbackRecord = packs[_fallbackType]
+        if not fallbackRecord or fallbackRecord.status == "idle" or fallbackRecord.status == "loading" then
+            LoadPack(_fallbackType)
+            return nil, true
+        end
+        if ShouldRetryPack(fallbackRecord) then
+            LoadPack(_fallbackType)
+            return nil, true
+        end
+    end
+
+    return nil, false
+end
+
+local function ApplyFinalFallback(entry)
+    -- An explicit prefix is a strict request. If that pack cannot provide the
+    -- icon, show the neutral placeholder instead of borrowing a same-named
+    -- icon from the embedded Lucide core set.
+    if entry.prefix then
+        entry.apply(FallbackDescriptor())
+        return
+    end
+
+    local core = ResolveCore(entry.name)
+    entry.apply(core or FallbackDescriptor())
+end
+
+local function TryEntry(entry)
+    if not IsTargetAlive(entry) then
+        pending[entry.target] = nil
+        return
+    end
+
+    local descriptor, waiting = ResolveEntry(entry)
+
+    if descriptor then
+        entry.apply(descriptor)
+        pending[entry.target] = nil
+        return
+    end
+
+    if not waiting then
+        ApplyFinalFallback(entry)
+        pending[entry.target] = nil
+        return
+    end
+
+    if not entry.placeholderApplied then
+        -- Keep prefixed requests visually honest while their pack is loading.
+        -- Unprefixed requests may use the embedded core icon as an instant
+        -- semantic placeholder.
+        local placeholder = entry.prefix and FallbackDescriptor() or ResolveCore(entry.name)
+        if placeholder then
+            entry.apply(placeholder)
+        end
+        entry.placeholderApplied = true
+    end
+end
+
+local function FlushPending()
+    for target, entry in pairs(pending) do
+        if pending[target] == entry then
+            TryEntry(entry)
+        end
+    end
+end
+
+local function QueueEntry(entry)
+    pending[entry.target] = entry
+    TryEntry(entry)
+end
+
+-- ── Loading packs ────────────────────────────────────────────────────────────
+
+local function HttpGet(url)
+    if type(game.HttpGetAsync) == "function" then
+        local ok, result = pcall(game.HttpGetAsync, game, url)
+        if ok and type(result) == "string" and result ~= "" then
+            return result
+        end
+    end
+    if type(game.HttpGet) == "function" then
+        local ok, result = pcall(game.HttpGet, game, url)
+        if ok and type(result) == "string" and result ~= "" then
+            return result
+        end
+    end
+    return nil
+end
+
+local function CachePath(packName)
+    -- Custom pack names may contain characters that are invalid in file names.
+    local safeName = tostring(packName):gsub("[^%w%-_]", "_")
+    return "Xe4a1Icons_" .. safeName .. "_v1.lua"
+end
+
+local function ReadCache(packName)
+    if type(isfile) ~= "function" or type(readfile) ~= "function" then return nil end
+
+    local path = CachePath(packName)
+    local ok, exists = pcall(isfile, path)
+    if not ok or not exists then return nil end
+
+    local readOk, source = pcall(readfile, path)
+    if not readOk or type(source) ~= "string" or source == "" then return nil end
+
+    local stamp = source:match("^%-%- xe4a1%-icons:v1:(%d+)\r?\n")
+    if stamp and os.time() - tonumber(stamp) > CACHE_TTL then
+        return nil
+    end
+
+    return source
+end
+
+local function WriteCache(packName, source)
+    if type(writefile) ~= "function" then return end
+    local payload = CACHE_PREFIX .. tostring(os.time()) .. "\n" .. source
+    pcall(writefile, CachePath(packName), payload)
+end
+
+local function ParsePackSource(packName, source)
+    local loader = loadstring
+    if type(loader) ~= "function" then
+        return nil, "loadstring is unavailable"
+    end
+
+    local ok, chunk, compileError = pcall(loader, source, "@Xe4a1Icons_" .. packName)
+    if not ok or not chunk then
+        return nil, "compile failed: " .. tostring(compileError)
+    end
+
+    local runOk, data = pcall(chunk)
+    if not runOk then
+        return nil, "execution failed: " .. tostring(data)
+    end
+
+    local normalized, normalizeError = NormalizePackData(data)
+    if not normalized then
+        return nil, normalizeError
+    end
+
+    return normalized
+end
+
+local function SpawnCallback(callback, ok)
+    task.spawn(function()
+        local success, err = pcall(callback, ok, Icons)
+        if not success then
+            warn("[Xe4a1Lib/Icons] Callback error: " .. tostring(err))
+        end
+    end)
+end
+
+local function FirePackReady(packName, ok)
+    local callbacks = packReadyCallbacks[packName]
+    packReadyCallbacks[packName] = nil
+    if not callbacks then return end
+
+    for _, callback in ipairs(callbacks) do
+        SpawnCallback(callback, ok)
+    end
+end
+
+local function CommitPack(packName, normalized, sourceLabel)
+    local record = GetRecord(packName)
+    record.kind = normalized.kind
+    record.icons = normalized.icons
+    record.sprites = normalized.sprites
+    record.count = normalized.count
+    record.status = "ready"
+    record.error = nil
+    record.source = sourceLabel
+    record.looseIndex = nil
+
+    FlushPending()
+    FirePackReady(packName, true)
+end
+
+LoadPack = function(packName, callback)
+    packName = NormalizeType(packName)
+    if not packName then
+        if type(callback) == "function" then
+            SpawnCallback(callback, false)
+        end
+        return
+    end
+
+    local record = GetRecord(packName)
+
+    if record.status == "ready" then
+        if type(callback) == "function" then
+            SpawnCallback(callback, true)
+        end
+        return
+    end
+
+    if record.status == "loading" then
+        if type(callback) == "function" then
+            packReadyCallbacks[packName] = packReadyCallbacks[packName] or {}
+            table.insert(packReadyCallbacks[packName], callback)
+        end
+        return
+    end
+
+    if record.status == "error" and not ShouldRetryPack(record) then
+        if type(callback) == "function" then
+            SpawnCallback(callback, false)
+        end
+        return
+    end
+
+    local definition = PACK_DEFS[packName]
+    if not definition or not definition.URL then
+        record.status = "error"
+        record.error = definition and "pack has no download URL" or "unknown pack"
+        record.lastAttempt = os.clock()
+        if type(callback) == "function" then
+            SpawnCallback(callback, false)
+        end
+        FlushPending()
+        FirePackReady(packName, false)
+        return
+    end
+
+    if type(callback) == "function" then
+        packReadyCallbacks[packName] = packReadyCallbacks[packName] or {}
+        table.insert(packReadyCallbacks[packName], callback)
+    end
+
+    record.status = "loading"
+    record.lastAttempt = os.clock()
+    record.attempts = (record.attempts or 0) + 1
+    record.generation = (record.generation or 0) + 1
+    local generation = record.generation
+
+    local function FinishFailure(message)
+        -- AddPack / Reload may have replaced this attempt in the meantime.
+        if record.generation ~= generation then return end
+
+        record.status = "error"
+        record.error = message
+        record.lastAttempt = os.clock()
+        warn("[Xe4a1Lib/Icons] Pack '" .. packName .. "' failed: " .. tostring(message))
+        FlushPending()
+        FirePackReady(packName, false)
+    end
+
+    task.spawn(function()
+        local cached = ReadCache(packName)
+        if cached then
+            local normalized = ParsePackSource(packName, cached)
+            if normalized then
+                if record.generation == generation then
+                    CommitPack(packName, normalized, "cache")
+                end
+                return
+            end
+        end
+
+        local source = HttpGet(definition.URL)
+        if not source then
+            FinishFailure("download failed")
+            return
+        end
+
+        local normalized, parseError = ParsePackSource(packName, source)
+        if not normalized then
+            FinishFailure(parseError or "invalid pack")
+            return
+        end
+
+        if record.generation ~= generation then return end
+
+        WriteCache(packName, source)
+        CommitPack(packName, normalized, "network")
+    end)
+end
+
+-- ── Theme binding ────────────────────────────────────────────────────────────
+
+local function GetLabelLayers(label)
+    local layers = { label }
+    local folder = GetPartsFolder(label)
+    if folder then
+        for _, part in ipairs(folder:GetChildren()) do
+            if part:IsA("ImageLabel") then
+                layers[#layers + 1] = part
+            end
+        end
+    end
+    return layers
+end
+
+local function GetTargetLayers(target)
+    if typeof(target) == "Instance" then
+        if target:IsA("ImageLabel") or target:IsA("ImageButton") then
+            return GetLabelLayers(target)
+        end
+        return {}
+    end
+
+    if type(target) == "table" then
+        if target.Layers then
+            local layers = {}
+            for _, layer in ipairs(target.Layers) do
+                layers[#layers + 1] = layer
+            end
+            if #layers > 0 then return layers end
+        end
+        if target.IconFrame then
+            local layers = {}
+            for _, child in ipairs(target.IconFrame:GetChildren()) do
+                if child:IsA("ImageLabel") then
+                    layers[#layers + 1] = child
+                end
+            end
+            return layers
+        end
+    end
+
+    return {}
+end
+
+local function ApplyColor(layer, color, duration)
+    if not color then return end
+    if duration and duration > 0 then
+        TweenService:Create(layer, TweenInfo.new(duration, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+            ImageColor3 = color,
+        }):Play()
+    else
+        layer.ImageColor3 = color
+    end
+end
+
+local function BindLayers(target, themeKey, duration)
+    for _, layer in ipairs(GetTargetLayers(target)) do
+        themeBindings[layer] = themeKey
+        ApplyColor(layer, Theme[themeKey], duration)
+    end
+end
+
+ThemeModule:OnThemeChanged(function(newTheme)
+    for layer, themeKey in pairs(themeBindings) do
+        if not layer.Parent then
+            themeBindings[layer] = nil
+        else
+            local color = newTheme[themeKey] or Theme[themeKey]
+            if color then
+                ApplyColor(layer, color, 0.25)
+            end
+        end
+    end
 end)
--- ─────────────────────────────────────────────────────────────────────────────
 
---- Internal: resolve name → asset id string
-local function Resolve(name)
-    if not name or name == "" then return FALLBACK_ASSET end
+-- ── ImageLabel API ───────────────────────────────────────────────────────────
 
-    local id = _rawTable[name] or _rawTable[name:lower()]
-    if id then return "rbxassetid://" .. tostring(id) end
+local function CreateIconLabel(parent, name, size, color, position)
+    local label = Instance.new("ImageLabel")
+    label.Name = tostring(name or "Icon") .. "Icon"
+    label.Size = size or UDim2.new(0, 20, 0, 20)
+    label.Position = position or UDim2.new(0, 0, 0, 0)
+    label.BackgroundTransparency = 1
+    label.BorderSizePixel = 0
+    label.ScaleType = Enum.ScaleType.Fit
+    label.Image = ""
+    if typeof(color) == "Color3" then
+        label.ImageColor3 = color
+    end
+    label.Parent = parent
+    return label
+end
 
-    -- camelCase → kebab-case fallback: "arrowRight" → "arrow-right"
-    local kebab = name:gsub("%u", function(c) return "-" .. c:lower() end):gsub("^%-", "")
-    id = _rawTable[kebab]
-    if id then return "rbxassetid://" .. tostring(id) end
+local function QueueLabel(label, name, color, iconType)
+    local prefix, bareName = SplitType(name)
+    local entry = {
+        kind = "label",
+        target = label,
+        name = bareName or tostring(name),
+        prefix = prefix,
+        typeOverride = iconType,
+        hadParent = label.Parent ~= nil,
+        apply = function(descriptor)
+            ApplyDescriptor(label, descriptor)
+            if typeof(color) == "Color3" then
+                label.ImageColor3 = color
+            end
+        end,
+    }
+
+    QueueEntry(entry)
+    return label
+end
+
+-- ── Rich icon object (multi-colour / layered) ────────────────────────────────
+
+local function RenderHandle(handle, descriptor)
+    for _, layer in ipairs(handle.Layers) do
+        themeBindings[layer] = nil
+        layer:Destroy()
+    end
+    handle.Layers = {}
+
+    local frame = handle.IconFrame
+    if not frame then return end
+
+    local record = packs[descriptor.Pack]
+    local layers = {
+        { Image = descriptor.Image, RectSize = descriptor.RectSize, RectOffset = descriptor.RectOffset },
+    }
+
+    if descriptor.Parts and record and record.status == "ready" then
+        for _, partName in ipairs(descriptor.Parts) do
+            if type(partName) == "string" then
+                for _, candidate in ipairs(BuildCandidates(partName)) do
+                    local part = ReadIcon(record, candidate)
+                    if part then
+                        layers[#layers + 1] = {
+                            Image = part.Image,
+                            RectSize = part.RectSize,
+                            RectOffset = part.RectOffset,
+                        }
+                        break
+                    end
+                end
+            end
+        end
+    end
+
+    local colors = NormalizeColors(handle.Colors)
+
+    for index, data in ipairs(layers) do
+        local layer = Instance.new("ImageLabel")
+        layer.Name = "Layer" .. tostring(index)
+        layer.Size = UDim2.new(1, 0, 1, 0)
+        layer.Position = UDim2.new(0, 0, 0, 0)
+        layer.BackgroundTransparency = 1
+        layer.BorderSizePixel = 0
+        layer.Image = data.Image
+        layer.ImageRectSize = data.RectSize or Vector2.zero
+        layer.ImageRectOffset = data.RectOffset or Vector2.zero
+        layer.ScaleType = Enum.ScaleType.Fit
+        layer.ZIndex = frame.ZIndex + index
+
+        local color = colors[index] or colors[1] or Color3.new(1, 1, 1)
+        if type(color) == "string" and Theme[color] then
+            layer.ImageColor3 = Theme[color]
+            BindLayers(layer, color, 0)
+        else
+            layer.ImageColor3 = ResolveColor(color, Color3.new(1, 1, 1))
+        end
+
+        layer.Parent = frame
+        handle.Layers[#handle.Layers + 1] = layer
+    end
+end
+
+local function QueueHandle(handle, name, iconType)
+    local prefix, bareName = SplitType(name)
+    local entry = {
+        kind = "handle",
+        target = handle,
+        name = bareName or tostring(name),
+        prefix = prefix,
+        typeOverride = iconType,
+        hadParent = handle.IconFrame.Parent ~= nil,
+        apply = function(descriptor)
+            RenderHandle(handle, descriptor)
+        end,
+    }
+
+    QueueEntry(entry)
+    return handle
+end
+
+-- ── Public API ───────────────────────────────────────────────────────────────
+
+--- Switch the default icon pack.
+-- Accepts: "lucide", "sfsymbols" (or "sf"), "craft", "solar", "geist".
+function Icons.SetType(packName)
+    local normalized = NormalizeType(packName)
+    if not normalized then return false end
+
+    _type = normalized
+    LoadPack(normalized)
+    FlushPending()
+    return true
+end
+
+Icons.SetIconsType = Icons.SetType
+
+--- Current default pack name.
+function Icons.GetType()
+    return _type
+end
+
+--- Current fallback pack name, or nil when cross-pack fallback is disabled.
+function Icons.GetFallbackType()
+    return _fallbackType
+end
+
+--- Choose which pack is used when an icon is missing from the active pack.
+-- Pass nil to disable cross-pack fallback. The embedded core set still applies.
+function Icons.SetFallbackType(packName)
+    if packName == nil or packName == false or packName == "" then
+        _fallbackType = nil
+        return true
+    end
+
+    local normalized = NormalizeType(packName)
+    if not normalized then return false end
+
+    _fallbackType = normalized
+    return true
+end
+
+--- Explicitly preload one or more packs.
+function Icons.Prefetch(packNames, callback)
+    if type(packNames) == "string" then
+        packNames = { packNames }
+    end
+    if type(packNames) ~= "table" then return end
+
+    local remaining = #packNames
+    if remaining == 0 then
+        if type(callback) == "function" then
+            task.spawn(callback, true)
+        end
+        return
+    end
+
+    for _, packName in ipairs(packNames) do
+        LoadPack(packName, function(ok)
+            remaining = remaining - 1
+            if remaining <= 0 and type(callback) == "function" then
+                callback(ok)
+            end
+        end)
+    end
+end
+
+Icons.Load = Icons.Prefetch
+
+--- Runs callback(icons, ok) as soon as the active pack is ready (or fails).
+-- On failure the callback still runs with ok = false, so callers never hang.
+function Icons.OnReady(callback)
+    if type(callback) ~= "function" then return end
+
+    LoadPack(_type, function(ok)
+        callback(Icons, ok)
+    end)
+end
+
+--- Runs callback(ok, icons) when a specific pack is ready (or fails).
+function Icons.OnPackReady(packName, callback)
+    if type(callback) ~= "function" then return end
+
+    LoadPack(packName, function(ok)
+        callback(ok, Icons)
+    end)
+end
+
+--- True once the given pack (or the active pack) has loaded successfully.
+-- An explicitly supplied but unknown pack name returns false.
+function Icons.IsReady(packName)
+    local target
+    if packName == nil then
+        target = _type
+    else
+        target = NormalizeType(packName)
+        if not target then return false end
+    end
+
+    local record = packs[target]
+    return record ~= nil and record.status == "ready"
+end
+
+--- Returns the image asset string for an icon (or the fallback asset).
+-- Prefer Icons.GetData() when you need the spritesheet rectangle or parts.
+function Icons.Get(name, iconType)
+    local descriptor = Resolve(name, iconType)
+    if descriptor then
+        return descriptor.Image
+    end
+
+    local prefix = SplitType(name)
+    if prefix then
+        local packName = NormalizeType(prefix)
+        if packName then
+            LoadPack(packName)
+        end
+    else
+        local normalizedType = NormalizeType(iconType)
+        if iconType == nil or normalizedType then
+            local target = normalizedType or _type
+            LoadPack(target)
+            if _fallbackType and _fallbackType ~= target then
+                LoadPack(_fallbackType)
+            end
+        end
+    end
 
     return FALLBACK_ASSET
 end
 
---- Returns the full rbxassetid string for an icon name.
-function Icons.Get(name)
-    return Resolve(name)
+Icons.GetIcon = Icons.Get
+Icons.GetImage = Icons.Get
+
+--- Full descriptor: { Image, RectSize, RectOffset, Parts, Pack, Name } or nil.
+function Icons.GetData(name, iconType)
+    local descriptor = Resolve(name, iconType)
+    return descriptor
 end
 
---- Applies an icon to an existing ImageLabel / ImageButton.
-function Icons.SetImage(label, name, color)
-    label.Image = Icons.Get(name)
-    if color then label.ImageColor3 = color end
-end
+Icons.Resolve = Icons.GetData
 
---- Creates a new ImageLabel displaying the named icon.
--- If the icon table hasn't loaded yet the label is queued and updated once ready.
-function Icons.CreateIcon(parent, name, size, color, position)
-    local img = Instance.new("ImageLabel")
-    img.Name = (name or "Icon") .. "Icon"
-    img.Size = size or UDim2.new(0, 20, 0, 20)
-    img.Position = position or UDim2.new(0, 0, 0, 0)
-    img.BackgroundTransparency = 1
-    img.BorderSizePixel = 0
-    img.ImageColor3 = color or Color3.new(1, 1, 1)
-    img.ScaleType = Enum.ScaleType.Fit
-    img.Parent = parent
+--- Yields until the icon resolves (or the timeout expires) and returns the
+-- image asset string. Use sparingly; UI creation should stay non-blocking.
+function Icons.GetAsync(name, iconType, timeout)
+    local deadline = os.clock() + (timeout or 10)
+    local prefix, bareName = SplitType(name)
+    local prefixPack = prefix and NormalizeType(prefix) or nil
 
-    if _ready then
-        -- Table already loaded — set immediately
-        img.Image = Resolve(name)
-    else
-        -- Show fallback first; queue for update when table arrives
-        img.Image = FALLBACK_ASSET
-        table.insert(_pending, {img, name, color})
+    if prefix and not prefixPack then
+        return FALLBACK_ASSET, nil
     end
 
-    return img
+    local targetPack = prefixPack or NormalizeType(iconType) or _type
+
+    while true do
+        local descriptor = ResolveStrict(name, iconType)
+        if descriptor then
+            return descriptor.Image, descriptor
+        end
+
+        if os.clock() >= deadline then
+            -- Explicit prefixes never fall through to the embedded Lucide
+            -- semantic set, even after a timeout.
+            if not prefix then
+                local core = ResolveCore(type(bareName) == "string" and bareName or tostring(name))
+                if core then
+                    return core.Image, core
+                end
+            end
+            return FALLBACK_ASSET, nil
+        end
+
+        LoadPack(targetPack)
+        if not prefix and _fallbackType and _fallbackType ~= targetPack then
+            LoadPack(_fallbackType)
+        end
+
+        task.wait(0.05)
+    end
 end
+
+--- True when the icon exists in a currently loaded pack.
+function Icons.Has(name, iconType)
+    return Resolve(name, iconType) ~= nil
+end
+
+--- Create an ImageLabel and resolve its icon asynchronously.
+-- Signature kept compatible with the previous module:
+--   CreateIcon(parent, name, size, color, position, iconType)
+-- color may be a Color3 or a Theme key; pack names may be prefixed.
+function Icons.CreateIcon(parent, name, size, color, position, iconType)
+    local label = CreateIconLabel(parent, name, size, color, position)
+    if type(color) == "string" then
+        BindLayers(label, color)
+    end
+    return QueueLabel(label, name, color, iconType)
+end
+
+--- Apply an icon to an ImageLabel (or an Icons.LoadImage handle).
+function Icons.SetImage(target, name, color, iconType)
+    if not target or type(name) ~= "string" or name == "" then
+        return target
+    end
+
+    if typeof(target) == "Instance" then
+        if not (target:IsA("ImageLabel") or target:IsA("ImageButton")) then
+            return target
+        end
+
+        if typeof(color) == "Color3" then
+            for _, layer in ipairs(GetTargetLayers(target)) do
+                themeBindings[layer] = nil
+            end
+            target.ImageColor3 = color
+        elseif type(color) == "string" and Theme[color] then
+            BindLayers(target, color)
+        end
+
+        return QueueLabel(target, name, color, iconType)
+    end
+
+    if type(target) == "table" and target.IconFrame then
+        target.Icon = name
+        target.Type = iconType
+
+        if typeof(color) == "Color3" or type(color) == "string" then
+            target.Colors = { color }
+        elseif type(color) == "table" then
+            target.Colors = color
+        end
+
+        return QueueHandle(target, name, iconType)
+    end
+
+    return target
+end
+
+--- Create a rich icon object that can display layered / multi-colour icons.
+-- Returns { IconFrame, Layers, SetIcon(...), SetColor(...), Destroy() }.
+function Icons.LoadImage(config)
+    config = config or {}
+
+    local frame = Instance.new("Frame")
+    frame.Name = tostring(config.Name or "Icon") .. "Icon"
+    frame.Size = config.Size or UDim2.new(0, 24, 0, 24)
+    frame.Position = config.Position or UDim2.new(0, 0, 0, 0)
+    frame.BackgroundTransparency = 1
+    frame.BorderSizePixel = 0
+    frame.ClipsDescendants = false
+    frame.ZIndex = config.ZIndex or 1
+    frame.Parent = config.Parent
+
+    local handle = {
+        IconFrame = frame,
+        Layers = {},
+        Icon = config.Icon,
+        Type = config.Type,
+        Colors = NormalizeColors(config.Colors or config.Color),
+        Destroyed = false,
+    }
+
+    function handle:SetIcon(name, iconType)
+        return Icons.SetImage(self, name, nil, iconType)
+    end
+
+    function handle:SetColor(color)
+        if typeof(color) == "Color3" or type(color) == "string" then
+            self.Colors = { color }
+        elseif type(color) == "table" then
+            self.Colors = color
+        else
+            return self
+        end
+
+        Icons.SetColor(self, color)
+        return self
+    end
+
+    function handle:Destroy()
+        self.Destroyed = true
+        pending[self] = nil
+        for _, layer in ipairs(self.Layers) do
+            themeBindings[layer] = nil
+        end
+        self.Layers = {}
+        frame:Destroy()
+    end
+
+    if config.Icon then
+        QueueHandle(handle, config.Icon, config.Type)
+    end
+
+    return handle
+end
+
+Icons.Create = Icons.LoadImage
+Icons.Image = Icons.LoadImage
+
+--- Set a colour on an ImageLabel / image handle (all layers included).
+-- Accepts a Color3, a Theme key ("TextActive"), or a per-layer colour table.
+function Icons.SetColor(target, color)
+    if not color then return target end
+
+    if type(target) == "table" and target.IconFrame then
+        if typeof(color) == "Color3" or type(color) == "string" then
+            target.Colors = { color }
+        elseif type(color) == "table" then
+            target.Colors = color
+        end
+    end
+
+    local layers = GetTargetLayers(target)
+
+    if typeof(color) == "Color3" then
+        for _, layer in ipairs(layers) do
+            themeBindings[layer] = nil
+            layer.ImageColor3 = color
+        end
+        return target
+    end
+
+    if type(color) == "string" then
+        if Theme[color] then
+            BindLayers(target, color)
+        end
+        return target
+    end
+
+    if type(color) == "table" then
+        for index, layer in ipairs(layers) do
+            local value = color[index] or color[1]
+            if typeof(value) == "Color3" then
+                themeBindings[layer] = nil
+                layer.ImageColor3 = value
+            elseif type(value) == "string" and Theme[value] then
+                themeBindings[layer] = value
+                ApplyColor(layer, Theme[value], 0)
+            end
+        end
+    end
+
+    return target
+end
+
+--- Set transparency on an ImageLabel / image handle (all layers included).
+function Icons.SetTransparency(target, value)
+    for _, layer in ipairs(GetTargetLayers(target)) do
+        layer.ImageTransparency = value
+    end
+    return target
+end
+
+--- Bind an icon to a Theme key (e.g. "TextActive", "Accent").
+-- The binding survives theme changes and cleans itself up automatically.
+function Icons.BindTheme(target, themeKey, duration)
+    if type(themeKey) ~= "string" then return end
+    BindLayers(target, themeKey, duration)
+end
+
+--- Remove a previous Icons.BindTheme binding.
+function Icons.UnbindTheme(target)
+    for _, layer in ipairs(GetTargetLayers(target)) do
+        themeBindings[layer] = nil
+    end
+end
+
+--- Register an extra integrated pack.
+-- data follows the Footagesus format: either a name → asset table, or
+-- { Spritesheets = {...}, Icons = {...} }.
+-- options = { Label = "My Icons", Aliases = { settings = "gear" } }
+function Icons.AddPack(packName, data, options)
+    if type(packName) ~= "string" or packName == "" then
+        return false, "invalid pack name"
+    end
+
+    local normalized, normalizeError = NormalizePackData(data)
+    if not normalized then
+        return false, normalizeError
+    end
+
+    packName = Trim(packName):lower()
+    options = options or {}
+
+    local definition = PACK_DEFS[packName]
+    if not definition then
+        definition = {
+            Order = 100,
+            Label = options.Label or packName,
+            URL = nil,
+        }
+        PACK_DEFS[packName] = definition
+    elseif options.Label then
+        definition.Label = options.Label
+    end
+
+    local record = GetRecord(packName)
+    -- Invalidate any download that is still in flight for this name.
+    record.generation = (record.generation or 0) + 1
+    record.kind = normalized.kind
+    record.icons = normalized.icons
+    record.sprites = normalized.sprites
+    record.count = normalized.count
+    record.status = "ready"
+    record.error = nil
+    record.source = "custom"
+    record.looseIndex = nil
+    record.aliases = record.aliases or {}
+
+    if type(options.Aliases) == "table" then
+        for semantic, iconName in pairs(options.Aliases) do
+            if type(semantic) == "string" and type(iconName) == "string" then
+                record.aliases[semantic:lower()] = iconName
+            end
+        end
+    end
+
+    FlushPending()
+    FirePackReady(packName, true)
+    return true
+end
+
+--- Add or override a semantic alias for one pack.
+function Icons.AddAlias(semantic, packName, iconName)
+    if type(semantic) ~= "string" or type(iconName) ~= "string" then
+        return false
+    end
+
+    packName = NormalizeType(packName)
+    if not packName then return false end
+
+    local record = GetRecord(packName)
+    record.aliases[semantic:lower()] = iconName
+    return true
+end
+
+--- Pack metadata for pickers / diagnostics.
+function Icons.GetPackInfo(packName)
+    packName = NormalizeType(packName)
+    if not packName then return nil end
+
+    local definition = PACK_DEFS[packName] or {}
+    local record = packs[packName] or {}
+
+    return {
+        Name = packName,
+        Label = definition.Label or packName,
+        Status = record.status or "idle",
+        Count = record.count or 0,
+        Source = record.source,
+        Error = record.error,
+        Attempts = record.attempts or 0,
+    }
+end
+
+--- All registered packs (array of pack info tables, stable order).
+function Icons.GetPacks()
+    local list = {}
+    for packName, definition in pairs(PACK_DEFS) do
+        local record = packs[packName] or {}
+        list[#list + 1] = {
+            Name = packName,
+            Label = definition.Label or packName,
+            Status = record.status or "idle",
+            Count = record.count or 0,
+            Source = record.source,
+            Error = record.error,
+            Attempts = record.attempts or 0,
+            Order = definition.Order or 100,
+        }
+    end
+
+    table.sort(list, function(a, b)
+        if a.Order == b.Order then
+            return a.Name < b.Name
+        end
+        return a.Order < b.Order
+    end)
+
+    return list
+end
+
+local function GetReadyPackRecord(packName)
+    local normalized = NormalizeType(packName)
+    if not normalized then return nil end
+
+    local record = packs[normalized]
+    if not record or record.status ~= "ready" then
+        LoadPack(normalized)
+        return nil
+    end
+
+    return record
+end
+
+--- Native icon names for a pack (sorted). Empty while the pack is loading.
+function Icons.GetIconNames(packName, filter)
+    local record = GetReadyPackRecord(packName or _type)
+    if not record then return {} end
+
+    local needle = type(filter) == "string" and filter:lower() or nil
+    local names = {}
+    for key in pairs(record.icons) do
+        if type(key) == "string" and (not needle or key:lower():find(needle, 1, true)) then
+            names[#names + 1] = key
+        end
+    end
+
+    table.sort(names)
+    return names
+end
+
+--- Search native icon names in a pack. `limit` is optional.
+function Icons.Search(query, packName, limit)
+    local names = Icons.GetIconNames(packName, query)
+    if type(limit) == "number" and limit > 0 and #names > limit then
+        local trimmed = {}
+        for index = 1, limit do
+            trimmed[index] = names[index]
+        end
+        return trimmed
+    end
+    return names
+end
+
+--- Semantic names understood by every pack (settings, close, home, ...).
+function Icons.GetSemanticNames()
+    local names = {}
+    for key in pairs(SEMANTIC) do
+        names[#names + 1] = key
+    end
+    table.sort(names)
+    return names
+end
+
+--- Delete cached pack files (next request downloads fresh data).
+function Icons.ClearCache()
+    if type(delfile) ~= "function" or type(isfile) ~= "function" then
+        return false
+    end
+
+    for packName in pairs(PACK_DEFS) do
+        local path = CachePath(packName)
+        local ok, exists = pcall(isfile, path)
+        if ok and exists then
+            pcall(delfile, path)
+        end
+    end
+    return true
+end
+
+--- Force a pack to download again on its next use.
+function Icons.Reload(packName)
+    packName = NormalizeType(packName)
+    if not packName then return false end
+
+    local definition = PACK_DEFS[packName]
+    local record = packs[packName]
+
+    if not definition or not definition.URL then
+        -- Custom packs have no remote source; just re-announce their data.
+        if record and record.icons then
+            record.status = "ready"
+            record.error = nil
+            record.looseIndex = nil
+            FlushPending()
+            FirePackReady(packName, true)
+            return true
+        end
+        return false
+    end
+
+    if record then
+        record.generation = (record.generation or 0) + 1
+        record.status = "idle"
+        record.error = nil
+        record.looseIndex = nil
+    end
+    LoadPack(packName)
+    return true
+end
+
+-- ── Warm-up ──────────────────────────────────────────────────────────────────
+
+task.defer(function()
+    if _prefetched then return end
+    _prefetched = true
+    LoadPack(_type)
+end)
 
 return Icons
 
@@ -2717,6 +4515,7 @@ function Notification.Notify(config)
     local content = config.Content or ""
     local duration = config.Duration or 3.5
     local iconName = config.Icon or "bell"
+    local iconType = config.IconType
     
     local gui = GetScreenGui()
     
@@ -2763,8 +4562,9 @@ function Notification.Notify(config)
 
     local IconLabel = Icons.CreateIcon(Toast, iconName,
         UDim2.new(0, 20, 0, 20),
-        Theme.TextActive,
-        UDim2.new(0, 10, 0, 10))
+        "TextActive",
+        UDim2.new(0, 10, 0, 10),
+        iconType)
     IconLabel.Name = "IconLabel"
     IconLabel.ImageTransparency = 1
     
@@ -2817,7 +4617,6 @@ function Notification.Notify(config)
             TimerBar.BackgroundColor3 = newTheme.SliderFill
             TitleLabel.TextColor3 = newTheme.TextActive
             ContentLabel.TextColor3 = newTheme.TextSub
-            IconLabel.ImageColor3 = newTheme.TextActive
         end
     end)
     
@@ -3579,12 +5378,14 @@ local Notification = require("Notification")
 local Popup = require("Popup")
 local WindowModule = require("Window")
 local ConfigManager = require("Config")
+local Icons = require("Icons")
 
 local Xe4a1Lib = {
     ScreenGui = nil,
     NotificationContainer = nil,
     Flags = ConfigManager.Flags,
-    Elements = ConfigManager.Elements
+    Elements = ConfigManager.Elements,
+    Icons = Icons,
 }
 Xe4a1Lib.__index = Xe4a1Lib
 
@@ -3606,6 +5407,32 @@ end
 
 function Xe4a1Lib:GetThemes()
     return ThemeModule:GetThemes()
+end
+
+function Xe4a1Lib:SetIconsType(packName)
+    return Icons.SetType(packName)
+end
+
+Xe4a1Lib.SetIcons = Xe4a1Lib.SetIconsType
+
+function Xe4a1Lib:GetIconsType()
+    return Icons.GetType()
+end
+
+function Xe4a1Lib:GetIcon(name, iconType)
+    return Icons.Get(name, iconType)
+end
+
+function Xe4a1Lib:CreateIcon(parent, name, size, color, position, iconType)
+    return Icons.CreateIcon(parent, name, size, color, position, iconType)
+end
+
+function Xe4a1Lib:GetIconPacks()
+    return Icons.GetPacks()
+end
+
+function Xe4a1Lib:PrefetchIcons(packNames, callback)
+    return Icons.Prefetch(packNames, callback)
 end
 
 function Xe4a1Lib:SaveConfig(configName)
