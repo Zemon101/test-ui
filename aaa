@@ -1,17 +1,29 @@
 --[[
-    Lib.lua
-    Compact Roblox Luau toggle panel styled to match the supplied reference image.
+    ESPPanel.lua
+    Compact Roblox Luau toggle panel matching the supplied reference image.
 
-    Place this source in a ModuleScript named Lib, then require it from a
-    LocalScript. The module only creates the UI and stores toggle states; it does
-    not implement ESP functionality itself.
+    API:
+        local MiscTab = ESPPanel.new({ Title = "ESP", Items = {} })
+        MiscTab:CreateToggle({
+            Name = "Noclip",
+            Icon = "ghost", -- accepted for API compatibility; not displayed in this compact style
+            Default = false,
+            Flag = "Misc_Noclip",
+            Callback = function(value)
+                print("Noclip:", value)
+            end,
+        })
+
+    Put this ModuleScript in ReplicatedStorage and require it from a LocalScript.
+    This module creates the UI and stores toggle values. It does not implement
+    ESP, noclip, or any other game functionality.
 ]]
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
-local Lib = {}
-Lib.__index = Lib
+local ESPPanel = {}
+ESPPanel.__index = ESPPanel
 
 local PANEL_WIDTH = 146
 local PANEL_HEIGHT = 258
@@ -26,23 +38,25 @@ local COLORS = {
     RowHover = Color3.fromRGB(47, 54, 68),
     Border = Color3.fromRGB(73, 83, 99),
     Text = Color3.fromRGB(205, 211, 221),
-    Muted = Color3.fromRGB(126, 138, 154),
     CheckBackground = Color3.fromRGB(31, 37, 49),
     CheckBorder = Color3.fromRGB(99, 111, 129),
     CheckOn = Color3.fromRGB(67, 190, 77),
+    Scrollbar = Color3.fromRGB(94, 108, 128),
 }
 
+-- Used when Items is omitted. Pass Items = {} to start with an empty panel
+-- and add rows through :CreateToggle().
 local DEFAULT_ITEMS = {
-    { Name = "enabled",      Default = true  },
-    { Name = "teamcheck",    Default = false },
-    { Name = "box",          Default = true  },
-    { Name = "boxfill",      Default = true  },
-    { Name = "outline",      Default = true  },
-    { Name = "tracers",      Default = true  },
-    { Name = "NameESP",      Default = true  },
-    { Name = "DistanceESP",  Default = true  },
-    { Name = "HealthESP",    Default = true  },
-    { Name = "HealthBAR",    Default = true  },
+    { Name = "enabled",     Default = true },
+    { Name = "teamcheck",   Default = false },
+    { Name = "box",         Default = true },
+    { Name = "boxfill",     Default = true },
+    { Name = "outline",     Default = true },
+    { Name = "tracers",     Default = true },
+    { Name = "NameESP",     Default = true },
+    { Name = "DistanceESP", Default = true },
+    { Name = "HealthESP",   Default = true },
+    { Name = "HealthBAR",   Default = true },
 }
 
 local function create(className, properties, parent)
@@ -61,28 +75,157 @@ local function safeCall(callback, ...)
 
     local ok, err = pcall(callback, ...)
     if not ok then
-        warn("[Lib] Callback error: " .. tostring(err))
+        warn("[ESPPanel] Callback error: " .. tostring(err))
     end
 end
 
-function Lib.new(options)
+local function addToggle(self, config)
+    assert(type(config) == "table", "CreateToggle expects a configuration table")
+    assert(type(config.Name) == "string" and config.Name ~= "", "CreateToggle requires a non-empty Name")
+
+    local name = config.Name
+    local flag = config.Flag
+    if flag == nil or tostring(flag) == "" then
+        flag = name
+    end
+    flag = tostring(flag)
+
+    assert(self.Values[flag] == nil, "A toggle with Flag '" .. flag .. "' already exists")
+
+    local defaultValue = config.Default == true
+    self.Values[flag] = defaultValue
+    self.Callbacks[flag] = config.Callback
+    self.ToggleConfigs[flag] = {
+        Name = name,
+        Icon = config.Icon,
+        Default = defaultValue,
+        Flag = flag,
+    }
+
+    local row = create("Frame", {
+        Name = "Toggle_" .. flag,
+        Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
+        BackgroundColor3 = COLORS.Row,
+        BorderSizePixel = 0,
+        LayoutOrder = self.NextLayoutOrder,
+    }, self.RowsContainer)
+    self.NextLayoutOrder += 1
+
+    create("TextLabel", {
+        Name = "Label",
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(8, 0),
+        Size = UDim2.new(1, -38, 1, 0),
+        Font = Enum.Font.Gotham,
+        Text = name,
+        TextColor3 = COLORS.Text,
+        TextSize = 10,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+    }, row)
+
+    local checkbox = create("Frame", {
+        Name = "Checkbox",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -13, 0.5, 0),
+        Size = UDim2.fromOffset(14, 14),
+        BackgroundColor3 = COLORS.CheckBackground,
+        BorderSizePixel = 0,
+    }, row)
+
+    create("UIStroke", {
+        Color = COLORS.CheckBorder,
+        Thickness = 1,
+        Transparency = 0,
+    }, checkbox)
+
+    local fill = create("Frame", {
+        Name = "Fill",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(8, 8),
+        BackgroundColor3 = COLORS.CheckOn,
+        BorderSizePixel = 0,
+        Visible = defaultValue,
+    }, checkbox)
+
+    self.Rows[flag] = {
+        Frame = row,
+        Checkbox = checkbox,
+        Fill = fill,
+    }
+
+    local clickArea = create("TextButton", {
+        Name = "ClickArea",
+        BackgroundTransparency = 1,
+        Size = UDim2.fromScale(1, 1),
+        Text = "",
+        AutoButtonColor = false,
+        ZIndex = 5,
+    }, row)
+
+    clickArea.MouseEnter:Connect(function()
+        if not self.Destroyed then
+            row.BackgroundColor3 = COLORS.RowHover
+        end
+    end)
+
+    clickArea.MouseLeave:Connect(function()
+        if not self.Destroyed then
+            row.BackgroundColor3 = COLORS.Row
+        end
+    end)
+
+    clickArea.Activated:Connect(function()
+        if not self.Destroyed then
+            self:SetValue(flag, not self.Values[flag])
+        end
+    end)
+
+    -- Return a small handle for callers that want to control one toggle directly.
+    local handle = {
+        Flag = flag,
+        Name = name,
+    }
+
+    function handle:SetValue(value, silent)
+        return self._panel:SetValue(self.Flag, value, silent)
+    end
+
+    function handle:GetValue()
+        return self._panel:GetValue(self.Flag)
+    end
+
+    handle._panel = self
+
+    if self.ApplyDefaults then
+        safeCall(config.Callback, defaultValue, flag)
+    end
+
+    return handle
+end
+
+function ESPPanel.new(options)
     options = options or {}
 
     local player = Players.LocalPlayer
-    assert(player, "Lib must be created from a client LocalScript")
+    assert(player, "ESPPanel must be created from a client LocalScript")
 
     local playerGui = options.Parent or player:WaitForChild("PlayerGui")
     local self = setmetatable({
         Values = {},
         Rows = {},
-        Callbacks = options.Callbacks or {},
-        ChangedCallback = options.OnChanged,
+        Callbacks = {},
+        ToggleConfigs = {},
+        NextLayoutOrder = 1,
+        ApplyDefaults = options.ApplyDefaults ~= false,
         IsOpen = true,
         Destroyed = false,
-    }, Lib)
+        Connections = {},
+    }, ESPPanel)
 
     local screenGui = create("ScreenGui", {
-        Name = options.GuiName or "LibGui",
+        Name = options.GuiName or "ESPPanelGui",
         ResetOnSpawn = false,
         IgnoreGuiInset = true,
         DisplayOrder = options.DisplayOrder or 20,
@@ -94,7 +237,7 @@ function Lib.new(options)
         Name = "Panel",
         AnchorPoint = Vector2.zero,
         Position = options.Position or UDim2.fromOffset(2, 5),
-        Size = UDim2.fromOffset(PANEL_WIDTH, PANEL_HEIGHT),
+        Size = UDim2.fromOffset(options.Width or PANEL_WIDTH, options.Height or PANEL_HEIGHT),
         BackgroundColor3 = COLORS.Body,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -122,7 +265,7 @@ function Lib.new(options)
     }, panel)
     self.Header = header
 
-    local title = create("TextLabel", {
+    create("TextLabel", {
         Name = "Title",
         BackgroundTransparency = 1,
         Position = UDim2.fromOffset(0, 0),
@@ -135,7 +278,6 @@ function Lib.new(options)
         TextYAlignment = Enum.TextYAlignment.Center,
         ZIndex = 3,
     }, header)
-    self.Title = title
 
     local collapseButton = create("TextButton", {
         Name = "CollapseButton",
@@ -160,146 +302,102 @@ function Lib.new(options)
     }, panel)
     self.Body = body
 
-    local list = create("Frame", {
+    local rowsContainer = create("ScrollingFrame", {
         Name = "Rows",
         BackgroundTransparency = 1,
+        BorderSizePixel = 0,
         Position = UDim2.fromOffset(0, 0),
         Size = UDim2.new(1, 0, 1, 0),
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = COLORS.Scrollbar,
+        ScrollBarImageTransparency = 0.25,
+        ScrollingDirection = Enum.ScrollingDirection.Y,
     }, body)
+    self.RowsContainer = rowsContainer
 
-    create("UIListLayout", {
+    local listLayout = create("UIListLayout", {
         FillDirection = Enum.FillDirection.Vertical,
         SortOrder = Enum.SortOrder.LayoutOrder,
         Padding = UDim.new(0, 0),
-    }, list)
+    }, rowsContainer)
 
-    local items = options.Items or DEFAULT_ITEMS
-
-    for index, item in ipairs(items) do
-        local name = item.Name
-        local defaultValue = item.Default == true
-        if options.Defaults and options.Defaults[name] ~= nil then
-            defaultValue = options.Defaults[name] == true
-        end
-        self.Values[name] = defaultValue
-
-        local row = create("Frame", {
-            Name = "Row_" .. name,
-            Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
-            BackgroundColor3 = COLORS.Row,
-            BorderSizePixel = 0,
-            LayoutOrder = index,
-        }, list)
-        self.Rows[name] = row
-
-        local label = create("TextLabel", {
-            Name = "Label",
-            BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(8, 0),
-            Size = UDim2.new(1, -38, 1, 0),
-            Font = Enum.Font.Gotham,
-            Text = item.Label or name,
-            TextColor3 = COLORS.Text,
-            TextSize = 10,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextYAlignment = Enum.TextYAlignment.Center,
-        }, row)
-
-        local checkbox = create("Frame", {
-            Name = "Checkbox",
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, -13, 0.5, 0),
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundColor3 = COLORS.CheckBackground,
-            BorderSizePixel = 0,
-        }, row)
-
-        create("UIStroke", {
-            Color = COLORS.CheckBorder,
-            Thickness = 1,
-            Transparency = 0,
-        }, checkbox)
-
-        local checkFill = create("Frame", {
-            Name = "Fill",
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(8, 8),
-            BackgroundColor3 = COLORS.CheckOn,
-            BorderSizePixel = 0,
-            Visible = defaultValue,
-        }, checkbox)
-        self.Rows[name] = {
-            Frame = row,
-            Label = label,
-            Checkbox = checkbox,
-            Fill = checkFill,
-        }
-
-        local clickArea = create("TextButton", {
-            Name = "ClickArea",
-            BackgroundTransparency = 1,
-            Size = UDim2.fromScale(1, 1),
-            Text = "",
-            AutoButtonColor = false,
-            ZIndex = 5,
-        }, row)
-
-        clickArea.MouseEnter:Connect(function()
-            if not self.Destroyed then
-                row.BackgroundColor3 = COLORS.RowHover
-            end
-        end)
-
-        clickArea.MouseLeave:Connect(function()
-            if not self.Destroyed then
-                row.BackgroundColor3 = COLORS.Row
-            end
-        end)
-
-        clickArea.Activated:Connect(function()
-            if not self.Destroyed then
-                self:SetValue(name, not self.Values[name])
-            end
-        end)
+    -- Items keeps compatibility with the previous version of this module.
+    local items = options.Items
+    if items == nil then
+        items = DEFAULT_ITEMS
     end
 
-    function self:SetValue(name, value, silent)
-        if self.Destroyed or self.Values[name] == nil then
+    for _, item in ipairs(items) do
+        local itemFlag = item.Flag or item.Name
+        local callback = item.Callback
+        if callback == nil and options.Callbacks then
+            callback = options.Callbacks[itemFlag] or options.Callbacks[item.Name]
+        end
+
+        addToggle(self, {
+            Name = item.Label or item.Name,
+            Icon = item.Icon,
+            Default = item.Default,
+            Flag = itemFlag,
+            Callback = callback,
+        })
+    end
+
+    if options.Callbacks then
+        for flag, callback in pairs(options.Callbacks) do
+            if self.Callbacks[flag] == nil and self.Values[flag] ~= nil then
+                self.Callbacks[flag] = callback
+            end
+        end
+    end
+
+    function self:CreateToggle(config)
+        assert(not self.Destroyed, "Cannot create a toggle after the panel is destroyed")
+        return addToggle(self, config)
+    end
+
+    function self:SetValue(flag, value, silent)
+        if self.Destroyed or self.Values[flag] == nil then
             return false
         end
 
         value = value == true
-        if self.Values[name] == value then
+        if self.Values[flag] == value then
             return true
         end
 
-        self.Values[name] = value
-        local rowParts = self.Rows[name]
+        self.Values[flag] = value
+        local rowParts = self.Rows[flag]
         if rowParts and rowParts.Fill then
             rowParts.Fill.Visible = value
         end
 
         if not silent then
-            safeCall(self.Callbacks[name], value, name)
-            safeCall(self.ChangedCallback, name, value)
+            safeCall(self.Callbacks[flag], value, flag)
+            safeCall(self.ChangedCallback, flag, value)
         end
         return true
     end
 
-    function self:GetValue(name)
-        return self.Values[name]
+    function self:GetValue(flag)
+        return self.Values[flag]
     end
 
-    function self:Toggle(name)
-        if self.Values[name] == nil then
+    function self:Toggle(flag)
+        if self.Values[flag] == nil then
             return false
         end
-        return self:SetValue(name, not self.Values[name])
+        return self:SetValue(flag, not self.Values[flag])
     end
 
-    function self:SetCallback(name, callback)
-        self.Callbacks[name] = callback
+    function self:SetCallback(flag, callback)
+        if self.Values[flag] == nil then
+            return false
+        end
+        self.Callbacks[flag] = callback
+        return true
     end
 
     function self:SetVisible(visible)
@@ -313,8 +411,13 @@ function Lib.new(options)
             return
         end
         self.Destroyed = true
+        for _, connection in ipairs(self.Connections) do
+            connection:Disconnect()
+        end
         self.ScreenGui:Destroy()
     end
+
+    self.ChangedCallback = options.OnChanged
 
     collapseButton.Activated:Connect(function()
         if self.Destroyed then
@@ -322,7 +425,7 @@ function Lib.new(options)
         end
         self.IsOpen = not self.IsOpen
         body.Visible = self.IsOpen
-        panel.Size = UDim2.fromOffset(PANEL_WIDTH, self.IsOpen and PANEL_HEIGHT or HEADER_HEIGHT)
+        panel.Size = UDim2.fromOffset(options.Width or PANEL_WIDTH, self.IsOpen and (options.Height or PANEL_HEIGHT) or HEADER_HEIGHT)
         collapseButton.Text = self.IsOpen and "−" or "+"
     end)
 
@@ -355,8 +458,8 @@ function Lib.new(options)
             end
         end)
 
-        UserInputService.InputChanged:Connect(function(input)
-            if dragging and input == dragInput then
+        table.insert(self.Connections, UserInputService.InputChanged:Connect(function(input)
+            if dragging and input == dragInput and not self.Destroyed then
                 local delta = input.Position - dragStart
                 panel.Position = UDim2.new(
                     startPosition.X.Scale,
@@ -365,17 +468,10 @@ function Lib.new(options)
                     startPosition.Y.Offset + delta.Y
                 )
             end
-        end)
-    end
-
-    -- Apply callbacks once so connected ESP settings start in sync with the UI.
-    if options.ApplyDefaults ~= false then
-        for name, value in pairs(self.Values) do
-            safeCall(self.Callbacks[name], value, name)
-        end
+        end))
     end
 
     return self
 end
 
-return Lib
+return ESPPanel
