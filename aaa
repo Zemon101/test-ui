@@ -6,7 +6,6 @@
         local MiscTab = ESPPanel.new({ Title = "ESP", Items = {} })
         MiscTab:CreateToggle({
             Name = "Noclip",
-            Icon = "ghost", -- accepted for API compatibility; not displayed in this compact style
             Default = false,
             Flag = "Misc_Noclip",
             Callback = function(value)
@@ -25,10 +24,11 @@ local UserInputService = game:GetService("UserInputService")
 local ESPPanel = {}
 ESPPanel.__index = ESPPanel
 
-local PANEL_WIDTH = 146
-local PANEL_HEIGHT = 258
-local HEADER_HEIGHT = 22
-local ROW_HEIGHT = 23.6
+local PANEL_WIDTH = 280
+local PANEL_HEIGHT = 380
+local HEADER_HEIGHT = 34
+local ROW_HEIGHT = 34
+local RESIZE_GRIP_SIZE = 22
 
 local COLORS = {
     Header = Color3.fromRGB(0, 164, 222),
@@ -97,7 +97,6 @@ local function addToggle(self, config)
     self.Callbacks[flag] = config.Callback
     self.ToggleConfigs[flag] = {
         Name = name,
-        Icon = config.Icon,
         Default = defaultValue,
         Flag = flag,
     }
@@ -114,12 +113,12 @@ local function addToggle(self, config)
     create("TextLabel", {
         Name = "Label",
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(8, 0),
-        Size = UDim2.new(1, -38, 1, 0),
+        Position = UDim2.fromOffset(12, 0),
+        Size = UDim2.new(1, -52, 1, 0),
         Font = Enum.Font.Gotham,
         Text = name,
         TextColor3 = COLORS.Text,
-        TextSize = 10,
+        TextSize = 14,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
     }, row)
@@ -127,8 +126,8 @@ local function addToggle(self, config)
     local checkbox = create("Frame", {
         Name = "Checkbox",
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -13, 0.5, 0),
-        Size = UDim2.fromOffset(14, 14),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.fromOffset(18, 18),
         BackgroundColor3 = COLORS.CheckBackground,
         BorderSizePixel = 0,
     }, row)
@@ -143,7 +142,7 @@ local function addToggle(self, config)
         Name = "Fill",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(8, 8),
+        Size = UDim2.fromOffset(11, 11),
         BackgroundColor3 = COLORS.CheckOn,
         BorderSizePixel = 0,
         Visible = defaultValue,
@@ -233,11 +232,16 @@ function ESPPanel.new(options)
     }, playerGui)
     self.ScreenGui = screenGui
 
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize or Vector2.new(800, 600)
+    local initialWidth = math.clamp(options.Width or PANEL_WIDTH, 220, math.max(220, viewport.X - 20))
+    local initialHeight = math.clamp(options.Height or PANEL_HEIGHT, 180, math.max(180, viewport.Y - 40))
+
     local panel = create("Frame", {
         Name = "Panel",
         AnchorPoint = Vector2.zero,
-        Position = options.Position or UDim2.fromOffset(2, 5),
-        Size = UDim2.fromOffset(options.Width or PANEL_WIDTH, options.Height or PANEL_HEIGHT),
+        Position = options.Position or UDim2.fromOffset(10, 10),
+        Size = UDim2.fromOffset(initialWidth, initialHeight),
         BackgroundColor3 = COLORS.Body,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -273,7 +277,7 @@ function ESPPanel.new(options)
         Font = Enum.Font.GothamBold,
         Text = options.Title or "ESP",
         TextColor3 = COLORS.HeaderText,
-        TextSize = 9,
+        TextSize = 14,
         TextXAlignment = Enum.TextXAlignment.Center,
         TextYAlignment = Enum.TextYAlignment.Center,
         ZIndex = 3,
@@ -283,13 +287,13 @@ function ESPPanel.new(options)
         Name = "CollapseButton",
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -5, 0.5, 0),
-        Size = UDim2.fromOffset(15, 16),
+        Size = UDim2.fromOffset(24, 26),
         BackgroundTransparency = 1,
         AutoButtonColor = false,
         Font = Enum.Font.Gotham,
         Text = "−",
         TextColor3 = Color3.fromRGB(20, 91, 133),
-        TextSize = 14,
+        TextSize = 20,
         ZIndex = 4,
     }, header)
 
@@ -317,6 +321,24 @@ function ESPPanel.new(options)
     }, body)
     self.RowsContainer = rowsContainer
 
+    -- Bottom-right resize grip. Works with mouse and touch input.
+    local resizeGrip = create("TextButton", {
+        Name = "ResizeGrip",
+        AnchorPoint = Vector2.new(1, 1),
+        Position = UDim2.new(1, 0, 1, 0),
+        Size = UDim2.fromOffset(RESIZE_GRIP_SIZE, RESIZE_GRIP_SIZE),
+        BackgroundColor3 = COLORS.Body,
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Text = "◢",
+        TextColor3 = COLORS.Scrollbar,
+        TextSize = 17,
+        Font = Enum.Font.GothamBold,
+        ZIndex = 10,
+    }, panel)
+    self.ResizeGrip = resizeGrip
+
     local listLayout = create("UIListLayout", {
         FillDirection = Enum.FillDirection.Vertical,
         SortOrder = Enum.SortOrder.LayoutOrder,
@@ -338,7 +360,6 @@ function ESPPanel.new(options)
 
         addToggle(self, {
             Name = item.Label or item.Name,
-            Icon = item.Icon,
             Default = item.Default,
             Flag = itemFlag,
             Callback = callback,
@@ -425,11 +446,56 @@ function ESPPanel.new(options)
         end
         self.IsOpen = not self.IsOpen
         body.Visible = self.IsOpen
-        panel.Size = UDim2.fromOffset(options.Width or PANEL_WIDTH, self.IsOpen and (options.Height or PANEL_HEIGHT) or HEADER_HEIGHT)
+        panel.Size = UDim2.fromOffset(initialWidth, self.IsOpen and initialHeight or HEADER_HEIGHT)
         collapseButton.Text = self.IsOpen and "−" or "+"
     end)
 
-    -- Drag the panel by holding the blue header.
+    -- Resize by dragging the bottom-right grip (mouse or touchscreen).
+    do
+        local resizing = false
+        local resizeStart
+        local startSize
+        local resizeInput
+
+        resizeGrip.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1
+                or input.UserInputType == Enum.UserInputType.Touch then
+                resizing = true
+                resizeStart = input.Position
+                startSize = panel.AbsoluteSize
+                resizeInput = input
+
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        resizing = false
+                        resizeInput = nil
+                    end
+                end)
+            end
+        end)
+
+        table.insert(self.Connections, UserInputService.InputChanged:Connect(function(input)
+            if not resizing or self.Destroyed then
+                return
+            end
+            if input.UserInputType == Enum.UserInputType.MouseMovement
+                or input.UserInputType == Enum.UserInputType.Touch then
+                if resizeInput and resizeInput.UserInputType == Enum.UserInputType.Touch
+                    and input ~= resizeInput then
+                    return
+                end
+                local delta = input.Position - resizeStart
+                local currentCamera = workspace.CurrentCamera
+                local size = currentCamera and currentCamera.ViewportSize or Vector2.new(800, 600)
+                local width = math.clamp(startSize.X + delta.X, 220, math.max(220, size.X - 20))
+                local height = math.clamp(startSize.Y + delta.Y, 180, math.max(180, size.Y - 20))
+                panel.Size = UDim2.fromOffset(width, height)
+                initialWidth, initialHeight = width, height
+            end
+        end))
+    end
+
+    -- Drag the panel by holding the blue header (mouse or touchscreen).
     do
         local dragging = false
         local dragStart
