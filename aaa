@@ -446,6 +446,7 @@ function ESPPanel.new(options)
         end
         self.IsOpen = not self.IsOpen
         body.Visible = self.IsOpen
+        resizeGrip.Visible = self.IsOpen
         panel.Size = UDim2.fromOffset(initialWidth, self.IsOpen and initialHeight or HEADER_HEIGHT)
         collapseButton.Text = self.IsOpen and "−" or "+"
     end)
@@ -458,8 +459,8 @@ function ESPPanel.new(options)
         local resizeInput
 
         resizeGrip.InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1
-                or input.UserInputType == Enum.UserInputType.Touch then
+            if self.IsOpen and (input.UserInputType == Enum.UserInputType.MouseButton1
+                or input.UserInputType == Enum.UserInputType.Touch) then
                 resizing = true
                 resizeStart = input.Position
                 startSize = panel.AbsoluteSize
@@ -475,7 +476,7 @@ function ESPPanel.new(options)
         end)
 
         table.insert(self.Connections, UserInputService.InputChanged:Connect(function(input)
-            if not resizing or self.Destroyed then
+            if not resizing or not self.IsOpen or self.Destroyed then
                 return
             end
             if input.UserInputType == Enum.UserInputType.MouseMovement
